@@ -68,7 +68,7 @@ function shortUrl(url: string) {
 /* ---------- Données fixes (langage clair, orienté impact) ---------- */
 const keyFigures = [
   { value: '2 ans', label: "d'expérience en entreprise comme ingénieur DevOps & Cloud" },
-  { value: '16+', label: 'entreprises clientes accompagnées (Groupe ADF, SFEI, 1Life…)' },
+  { value: '16+', label: 'clients français et internationaux accompagnés' },
   { value: '+30 %', label: 'de productivité pour les équipes de développement' },
   { value: 'AWS', label: 'certifié Solutions Architect, référence du cloud' },
 ];
@@ -81,7 +81,7 @@ const values = [
 ];
 
 const softSkills = [
-  { icon: Users, title: 'Relation client', text: "16 entreprises accompagnées en prestation : comprendre le besoin, expliquer les choix, rendre compte." },
+  { icon: Users, title: 'Relation client', text: "16 clients français et internationaux accompagnés en prestation : comprendre le besoin, expliquer les choix, rendre compte." },
   { icon: MessageSquare, title: 'Pédagogie', text: 'Capable de vulgariser un sujet technique pour une direction, un utilisateur ou une équipe métier.' },
   { icon: BadgeCheck, title: 'Autonomie et fiabilité', text: 'Habitué à gérer seul des environnements de production et des incidents en conditions réelles.' },
 ];
@@ -340,7 +340,7 @@ export default function PageClient({ data }: { data: PageData }) {
             <h1 className="text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">{name}</h1>
             <p className="mt-3 text-xl font-semibold text-blue-700 md:text-2xl">{title}</p>
             <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
-              J&apos;aide les entreprises à garder leurs applications <strong className="font-semibold text-slate-800">disponibles, sécurisées et faciles à faire évoluer</strong>. Certifié AWS, 2 ans d&apos;expérience auprès de plus de 16 entreprises françaises.
+              J&apos;aide les entreprises à garder leurs applications <strong className="font-semibold text-slate-800">disponibles, sécurisées et faciles à faire évoluer</strong>. Certifié AWS, 2 ans d&apos;expérience auprès de plus de 16 clients français et internationaux.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="/Anas_Oufkir_CV.pdf" download className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-3.5 text-[15px] font-semibold text-white shadow-sm transition hover:bg-blue-800">
