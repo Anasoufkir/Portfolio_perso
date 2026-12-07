@@ -108,8 +108,8 @@ La photo et le CV par défaut sont versionnés dans `assets/`. Ils sont remplaç
 
 Plusieurs couches de sécurité ont été mises en place :
 
-- **Authentification** — cookie `httpOnly`, `secure`, `sameSite=lax` avec expiration 7 jours
-- **Protection des routes** — middleware Next.js (proxy.ts) qui vérifie le cookie sur `/admin/dashboard`
+- **Authentification** — session signée HMAC-SHA256 (`SESSION_SECRET`) dans un cookie `httpOnly`, `secure`, `sameSite=lax`, expiration 7 jours ; un cookie forgé ou expiré est refusé. Sans `ADMIN_PASSWORD` configuré, la connexion est désactivée
+- **Protection des routes** — `proxy.ts` sur `/admin/dashboard` et chaque route `/api/admin/*` vérifient la signature de la session
 - **Mots de passe** — hashés avec bcryptjs, cost factor 12
 - **Nginx** — headers de sécurité complets, rate limiting, server_tokens off
 - **Fail2ban** — bannissement automatique après tentatives répétées
@@ -165,6 +165,7 @@ npm run dev
 # Admin
 ADMIN_USERNAME=
 ADMIN_PASSWORD=
+SESSION_SECRET=   # openssl rand -hex 32
 
 # Base de données
 DATABASE_URL=postgresql://user:password@localhost:5432/database
@@ -249,7 +250,8 @@ Au premier démarrage, la base est créée automatiquement avec le schéma (`doc
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | — | Identifiants du panel admin |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | — | Identifiants du panel admin (connexion désactivée sans mot de passe) |
+| `SESSION_SECRET` | dérivé du mot de passe | Secret de signature des sessions admin, à générer avec `openssl rand -hex 32` |
 | `POSTGRES_PASSWORD` | **obligatoire** | Mot de passe de la base |
 | `POSTGRES_USER` / `POSTGRES_DB` | `portfolio` / `portfolio_db` | Utilisateur et nom de la base |
 | `APP_PORT` | `3001` | Port publié sur le serveur |

@@ -2,13 +2,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { Pool } from 'pg';
+import { SESSION_COOKIE, isValidSessionToken } from '../../../_lib/auth';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 async function isAuthenticated() {
   const cookieStore = await cookies();
-  const session = cookieStore.get('admin_session');
-  return !!session && session.value === 'authenticated';
+  return isValidSessionToken(cookieStore.get(SESSION_COOKIE)?.value);
 }
 
 function slugify(input: string) {

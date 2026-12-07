@@ -1,12 +1,12 @@
 // app/api/admin/media/route.ts — remplace la photo de profil ou le CV
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { SESSION_COOKIE, isValidSessionToken } from '../../../_lib/auth';
 import { MEDIA, MediaKind, hasValidSignature, saveMedia } from '../../../_lib/media';
 
 export async function POST(req: NextRequest) {
   const cookieStore = await cookies();
-  const session = cookieStore.get('admin_session');
-  if (!session || session.value !== 'authenticated') {
+  if (!isValidSessionToken(cookieStore.get(SESSION_COOKIE)?.value)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

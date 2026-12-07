@@ -1,6 +1,7 @@
 // app/api/admin/upload/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { SESSION_COOKIE, isValidSessionToken } from '../../../_lib/auth';
 import { mkdir, writeFile } from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
@@ -15,8 +16,7 @@ const MAX_SIZE = 5 * 1024 * 1024; // 5 Mo
 
 export async function POST(req: NextRequest) {
   const cookieStore = await cookies();
-  const session = cookieStore.get('admin_session');
-  if (!session || session.value !== 'authenticated') {
+  if (!isValidSessionToken(cookieStore.get(SESSION_COOKIE)?.value)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
