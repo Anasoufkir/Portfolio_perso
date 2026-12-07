@@ -201,3 +201,15 @@ export const availability = {
   short: 'Ouvert aux opportunités',
   long: "Recherche une alternance MLOps, DevOps ou Cloud IA de 14 mois à partir de septembre 2027, et reste disponible pour une mission ou un échange autour d'une architecture.",
 };
+
+// Angle « infra » de chaque projet, affiché sur les cartes (clé = slug).
+// Un projet ajouté depuis l'admin sans entrée ici s'affiche simplement sans ces lignes.
+export const projectOps: Record<string, { domain: string; ops: string[]; featured?: boolean }> = {
+  'check-sec': { domain: 'Sécurité', featured: true, ops: ['Audit sans agent, SSH en lecture seule', 'CVE priorisées CISA KEV · EPSS · exposition', 'Indicateurs MITRE ATT&CK, rapports HTML/JSON/SBOM', 'Labo Docker bastion + cible Debian 12'] },
+  logscope: { domain: 'Observabilité', featured: true, ops: ['Live tail SSH via Server-Sent Events', 'Détection d\'anomalies sur fenêtres glissantes', 'Règles d\'alerte et synthèse d\'incident par LLM', 'Déploiement Docker Compose ou PM2 + Nginx'] },
+  portfolio: { domain: 'Plateforme', featured: true, ops: ['Image multi-étapes non root + healthcheck', 'Docker Compose : app + PostgreSQL 16 + volumes', 'Nginx reverse proxy TLS sur VPS Ubuntu', 'Schéma et contenu initialisés automatiquement'] },
+  smarthire: { domain: 'Backend & data', ops: ['API FastAPI async + workers Celery / Redis', 'PostgreSQL, migrations Alembic', 'Auth JWT'] },
+  smartrh: { domain: 'CI/CD', ops: ['Stack complète en une commande Docker Compose', 'CI GitHub Actions', 'API Spring Boot sécurisée JWT'] },
+  smartfit: { domain: 'Déploiement', ops: ['VPS : PM2 + Nginx reverse proxy', 'Build mobile iOS / Android (Capacitor)'] },
+  'linkedin-scraping': { domain: 'Data', ops: ['Collecte et structuration de données'] },
+};
