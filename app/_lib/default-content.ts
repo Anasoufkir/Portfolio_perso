@@ -256,9 +256,10 @@ export const projectPitch: Record<string, { label: string; pitch: string; proves
 // Parcours tel qu'il figure dans le CV (clé = intitulé du poste) : contexte,
 // résultats clés et toutes les missions, formulées pour un lecteur non technique.
 // Pour un poste absent d'ici, la page affiche les points saisis dans l'admin.
-export const cvExperiences: Record<string, { context?: string; results?: string[]; tasks: string[] }> = {
+export const cvExperiences: Record<string, { context?: string; results?: string[]; tasks: string[]; techs?: string[] }> = {
   'Ingénieur DevOps & Cloud AWS': {
     context: "Intégrateur ERP et GitLab, partenaire d'Objectif PI (éditeur d'OpenPROD). Consultant en prestation pour plus de 16 clients français et internationaux.",
+    techs: ['AWS (EC2, RDS, S3, IAM, VPC)', 'Proxmox VE', 'Ubuntu 22.04 LTS', 'Debian', 'PostgreSQL 14', 'OpenPROD', 'Terraform', 'Ansible', 'Puppet', 'GitLab CI/CD', 'SonarQube', 'Prometheus', 'Grafana', 'Loki', 'Alertmanager', 'Python', 'LLM / AIOps'],
     results: ['16+ clients français et internationaux', '+30 % de productivité CI/CD', '5 serveurs de production supervisés'],
     tasks: [
       "Concevoir et sécuriser des architectures AWS haute disponibilité (EC2, RDS, S3, IAM, VPC), pour des services qui restent en ligne même en cas de panne, et administrer une infrastructure Proxmox VE (48 cœurs, 128 Go) de machines virtuelles de production.",
@@ -276,6 +277,7 @@ export const cvExperiences: Record<string, { context?: string; results?: string[
       'Automatisation des sauvegardes en Bash et Python.',
       'Mise en place de la supervision.',
     ],
+    techs: ['Odoo v8 → v15', 'PostgreSQL', 'Linux', 'Bash', 'Python'],
   },
   'Développeur Full Stack .NET': {
     tasks: [
@@ -283,6 +285,7 @@ export const cvExperiences: Record<string, { context?: string; results?: string[
       "Développement d'une API Java / Spring Boot.",
       'Modélisation UML et réalisation des maquettes.',
     ],
+    techs: ['C#', '.NET MVC', 'Java', 'Spring Boot', 'UML'],
   },
   'Support applicatif & Infrastructure SI': {
     tasks: [
@@ -291,6 +294,7 @@ export const cvExperiences: Record<string, { context?: string; results?: string[
       'Supervision du réseau.',
       "Support des utilisateurs de l'ERP.",
     ],
+    techs: ['Linux', 'Nginx', 'Réseau', 'ERP'],
   },
 };
 

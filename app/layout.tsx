@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s | Anas Oufkir",
   },
   description: "Ingénieur DevOps & Cloud AWS basé à Paris. Expert infrastructure cloud (EC2, RDS, S3, IAM, VPC), CI/CD GitLab (+30% productivité), Terraform, Kubernetes, Proxmox, Prometheus, Grafana, Loki. Couche AI-Ops innovante. Disponible immédiatement en CDI.",
-  keywords: ["DevOps", "Cloud AWS", "Kubernetes", "Terraform", "GitLab CI/CD", "Proxmox", "Prometheus", "Grafana", "Loki", "Ansible", "Docker", "SRE", "Platform Engineering", "AI-Ops", "Anas Oufkir", "Paris", "ingénieur DevOps Paris", "consultant cloud AWS France"],
+  keywords: ["DevOps", "Cloud AWS", "Kubernetes", "Terraform", "GitLab CI/CD", "Proxmox", "Prometheus", "Grafana", "Loki", "Ansible", "Docker", "Linux", "Ubuntu", "Debian", "PostgreSQL", "AWS", "DevSecOps", "SRE", "Platform Engineering", "AI-Ops", "Anas Oufkir", "Paris", "ingénieur DevOps Paris", "consultant cloud AWS France"],
   authors: [{ name: "Anas Oufkir", url: "https://anasoufkir.com" }],
   creator: "Anas Oufkir",
   publisher: "Anas Oufkir",

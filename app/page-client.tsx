@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Activity, Cloud, Database, ArrowRight, ArrowUpRight, Award, BadgeCheck, Briefcase, CalendarCheck, CheckCircle, Download,
+  Activity, Cloud, Database, Server, ArrowRight, ArrowUpRight, Award, BadgeCheck, Briefcase, CalendarCheck, CheckCircle, Download,
   Gauge, Globe, GraduationCap, Mail, MapPin, Menu, MessageSquare, ShieldCheck, TrendingUp,
   Users, X, Zap,
 } from 'lucide-react';
@@ -66,6 +66,8 @@ function shortUrl(url: string) {
 }
 
 /* ---------- Données fixes (langage clair, orienté impact) ---------- */
+const heroKeywords = ['AWS', 'Terraform', 'Ansible', 'Docker', 'Kubernetes', 'GitLab CI/CD', 'Prometheus', 'Grafana', 'Linux Ubuntu / Debian', 'PostgreSQL', 'Proxmox'];
+
 const keyFigures = [
   { value: '2 ans', label: "d'expérience en entreprise comme ingénieur DevOps & Cloud" },
   { value: '16+', label: 'clients français et internationaux accompagnés' },
@@ -74,10 +76,10 @@ const keyFigures = [
 ];
 
 const values = [
-  { icon: Gauge, title: 'Des services toujours disponibles', text: "Je conçois des infrastructures qui restent en ligne même en cas de panne d'un serveur, pour que clients et équipes ne soient pas bloqués." },
-  { icon: Zap, title: 'Des mises en production plus rapides', text: "J'automatise les étapes répétitives entre le code et la mise en ligne : moins d'erreurs humaines et des livraisons plus fréquentes (+30 % de productivité chez Kazacube)." },
-  { icon: TrendingUp, title: 'Des incidents détectés plus tôt', text: "Je mets en place des tableaux de bord et des alertes qui signalent un problème avant que les utilisateurs ne le remarquent, et j'utilise l'IA pour en trouver la cause plus vite." },
-  { icon: ShieldCheck, title: 'Des systèmes mieux protégés', text: "Je sécurise les serveurs et les accès, et j'ai développé un outil d'audit qui repère les failles connues et indique quoi corriger en priorité." },
+  { icon: Gauge, title: 'Des services toujours disponibles', text: "Je conçois des infrastructures qui restent en ligne même en cas de panne d'un serveur, pour que clients et équipes ne soient pas bloqués.", keywords: ['AWS (EC2, RDS, VPC)', 'Haute disponibilité', 'Proxmox VE', 'Kubernetes'] },
+  { icon: Zap, title: 'Des mises en production plus rapides', text: "J'automatise les étapes répétitives entre le code et la mise en ligne : moins d'erreurs humaines et des livraisons plus fréquentes (+30 % de productivité chez Kazacube).", keywords: ['GitLab CI/CD', 'Terraform', 'Ansible', 'Docker', 'SonarQube'] },
+  { icon: TrendingUp, title: 'Des incidents détectés plus tôt', text: "Je mets en place des tableaux de bord et des alertes qui signalent un problème avant que les utilisateurs ne le remarquent, et j'utilise l'IA pour en trouver la cause plus vite.", keywords: ['Prometheus', 'Grafana', 'Loki', 'Alertmanager', 'AIOps'] },
+  { icon: ShieldCheck, title: 'Des systèmes mieux protégés', text: "Je sécurise les serveurs et les accès, et j'ai développé un outil d'audit qui repère les failles connues et indique quoi corriger en priorité.", keywords: ['Hardening Linux', 'IAM', 'fail2ban', 'Nginx / TLS', 'Audit CVE'] },
 ];
 
 const softSkills = [
@@ -89,6 +91,16 @@ const softSkills = [
 // Compétences techniques du CV, reprises intégralement, avec pour chaque bloc
 // une phrase simple qui explique à quoi elles servent.
 const skillGroups = [
+  {
+    icon: Server,
+    title: 'Systèmes Linux multi-versions',
+    plain: "J'administre des serveurs sous plusieurs versions d'Ubuntu et de Debian, et je gère leurs montées de version (système, base de données, ERP) en limitant l'impact sur les services.",
+    rows: [
+      { label: 'Distributions', items: ['Ubuntu Server LTS 22.04', 'Ubuntu Server LTS 24.04', 'Debian 12'] },
+      { label: 'Administration', items: ["Montées de version d'OS", 'Hardening Linux', 'SSH par clé', 'fail2ban', 'systemd', 'Bash'] },
+      { label: 'Services', items: ['Nginx', 'PostgreSQL 14+', 'Docker Compose'] },
+    ],
+  },
   {
     icon: Cloud,
     title: 'Cloud, conteneurs et infrastructure as code',
@@ -195,6 +207,12 @@ function ProjectCard({ project, index, featured }: { project: Project; index: nu
           <div className="flex flex-wrap gap-1.5">{pitch.proves.map(p => <Chip key={p} label={p} tone="blue" />)}</div>
         </div>
       )}
+      {project.stack?.length > 0 && (
+        <div className="mt-3">
+          <div className="mb-2 text-xs font-semibold text-slate-500">Technologies</div>
+          <div className="flex flex-wrap gap-1.5">{project.stack.map(t => <Chip key={t} label={t} />)}</div>
+        </div>
+      )}
       {(project.repo_url || project.slug || isRealDemoUrl(project.demo_url)) && <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
         {project.repo_url && (
           <a href={project.repo_url} target="_blank" rel="noopener noreferrer"
@@ -223,6 +241,7 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
   const main = index === 0;
   const cv = cvExperiences[exp.title];
   const tasks = cv?.tasks ?? exp.points ?? [];
+  const techs = cv?.techs ?? exp.techs ?? [];
   return (
     <motion.div {...fadeUp} transition={{ delay: index * 0.05, duration: 0.45 }}
       className={`rounded-2xl border bg-white p-6 shadow-sm md:p-7 ${main ? 'border-blue-100' : 'border-slate-200'}`}>
@@ -266,6 +285,12 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
             ))}
           </ul>
         </>
+      )}
+      {techs.length > 0 && (
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <div className="mb-2 text-sm font-semibold text-slate-500">Environnement technique</div>
+          <div className="flex flex-wrap gap-1.5">{techs.map(t => <Chip key={t} label={t} />)}</div>
+        </div>
       )}
     </motion.div>
   );
@@ -355,6 +380,9 @@ export default function PageClient({ data }: { data: PageData }) {
               <a href={github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-slate-900"><GithubIcon /> GitHub</a>
               <span className="inline-flex items-center gap-1.5"><MapPin size={16} /> {profile.location || 'Paris'}</span>
             </div>
+            <div className="mt-6 flex flex-wrap gap-1.5">
+              {heroKeywords.map(k => <Chip key={k} label={k} />)}
+            </div>
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }}
@@ -399,6 +427,7 @@ export default function PageClient({ data }: { data: PageData }) {
               <div>
                 <h3 className="text-lg font-bold text-slate-900">{v.title}</h3>
                 <p className="mt-1.5 text-[15px] leading-7 text-slate-600">{v.text}</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">{v.keywords.map(k => <Chip key={k} label={k} />)}</div>
               </div>
             </motion.div>
           ))}
