@@ -52,6 +52,7 @@ export const defaultExperiences: Experience[] = [
       'Conception d\'une couche AIOps reliant des LLM aux métriques et logs pour accélérer le diagnostic d\'incidents et réduire le MTTR.',
       'Industrialisation des déploiements (Terraform, Ansible, Puppet) et optimisation des pipelines GitLab CI/CD avec SonarQube : +30 % de productivité.',
       'Sécurisation de GitLab self-managed et des serveurs : fail2ban, accès SSH nominatifs par clé, inventaire de surface d\'exposition, investigation forensique.',
+      'Run et gestion d\'incidents de production, optimisation PostgreSQL et études de migration (Mattermost sur AWS EC2).',
     ],
     techs: ['AWS', 'Proxmox', 'Terraform', 'Ansible', 'GitLab CI/CD', 'Prometheus', 'Grafana', 'Loki', 'PostgreSQL', 'OpenPROD'],
   }, 1),
@@ -236,9 +237,9 @@ export const projectPitch: Record<string, { label: string; pitch: string; proves
     proves: ['IA appliquée', 'Développement full stack', 'Bases de données'],
   },
   smartrh: {
-    label: 'Application RH',
-    pitch: "Une application de gestion des offres d'emploi et des candidatures, installable en une seule commande.",
-    proves: ['Java / Spring Boot', 'React', 'Conteneurisation'],
+    label: 'Recrutement & IA',
+    pitch: "Une plateforme de recrutement avec présélection des candidats par IA : publication des offres, suivi des candidatures et accès sécurisé.",
+    proves: ['Java / Spring Boot', 'Python', 'IA appliquée', 'Docker'],
   },
   smartfit: {
     label: 'Application web & mobile',
@@ -251,3 +252,60 @@ export const projectPitch: Record<string, { label: string; pitch: string; proves
     proves: ['Données', 'Python'],
   },
 };
+
+// Parcours tel qu'il figure dans le CV (clé = intitulé du poste) : contexte,
+// résultats clés et toutes les missions, formulées pour un lecteur non technique.
+// Pour un poste absent d'ici, la page affiche les points saisis dans l'admin.
+export const cvExperiences: Record<string, { context?: string; results?: string[]; tasks: string[] }> = {
+  'Ingénieur DevOps & Cloud AWS': {
+    context: "Intégrateur ERP et GitLab, partenaire d'Objectif PI (éditeur d'OpenPROD). Consultant en prestation pour plus de 16 entreprises françaises, dont Groupe ADF, SFEI et 1Life.",
+    results: ['16+ entreprises clientes', '+30 % de productivité CI/CD', '5 serveurs de production supervisés'],
+    tasks: [
+      "Concevoir et sécuriser des architectures AWS haute disponibilité (EC2, RDS, S3, IAM, VPC), pour des services qui restent en ligne même en cas de panne, et administrer une infrastructure Proxmox VE (48 cœurs, 128 Go) de machines virtuelles de production.",
+      "Piloter les montées de version de l'ERP OpenPROD (PostgreSQL 14, Ubuntu 22.04) : préparation des serveurs, dimensionnement, bascule progressive et plan de retour arrière.",
+      "Déployer la supervision (Prometheus, Grafana, Loki, Alertmanager) sur 5 serveurs de production clients, dont SFEI : tableaux de bord, collecte de métriques en Python, alertes.",
+      "Concevoir une couche AIOps qui relie l'IA (LLM) aux métriques et aux journaux pour diagnostiquer les incidents plus vite et réduire le temps de résolution (MTTR).",
+      "Automatiser les déploiements (Terraform, Ansible, Puppet) et optimiser les pipelines GitLab CI/CD avec SonarQube : +30 % de productivité.",
+      "Sécuriser GitLab et les serveurs : fail2ban, accès SSH nominatifs par clé, inventaire de la surface d'exposition, investigation forensique.",
+      "Assurer l'exploitation et la gestion des incidents de production, optimiser PostgreSQL et mener des études de migration (Mattermost sur AWS EC2).",
+    ],
+  },
+  'Stagiaire DevOps & ERP': {
+    tasks: [
+      "Migration de l'ERP Odoo de la version 8 à la version 15 (module finance).",
+      'Automatisation des sauvegardes en Bash et Python.',
+      'Mise en place de la supervision.',
+    ],
+  },
+  'Développeur Full Stack .NET': {
+    tasks: [
+      "Développement d'une application C# / .NET MVC.",
+      "Développement d'une API Java / Spring Boot.",
+      'Modélisation UML et réalisation des maquettes.',
+    ],
+  },
+  'Support applicatif & Infrastructure SI': {
+    tasks: [
+      'Administration de serveurs Linux.',
+      'Déploiement du serveur web Nginx.',
+      'Supervision du réseau.',
+      "Support des utilisateurs de l'ERP.",
+    ],
+  },
+};
+
+// Projets cités dans le CV sans dépôt public : affichés s'ils ne sont pas déjà en base.
+export const cvExtraProjects: Project[] = [
+  {
+    id: -1, title: 'Gestion des risques', category: 'Application web',
+    description: "Application web de gestion des risques.",
+    stack: ['React', 'Node.js'],
+  },
+];
+
+export const cvProfile =
+  "Ingénieur d'État en Informatique et Réseaux, certifié AWS Solutions Architect – Associate, candidat à l'Executive Mastère Spécialisé Data & IA de Télécom Paris, je recherche une alternance en MLOps, DevOps ou Cloud IA. " +
+  "J'ai plus de 2 ans d'expérience en prestation pour plus de 16 entreprises françaises (Groupe ADF, SFEI, 1Life), avec une expertise en AWS haute disponibilité, Infrastructure as Code, CI/CD GitLab, Kubernetes et observabilité. " +
+  "Double compétence infrastructure et ERP (OpenPROD, Odoo), j'ai conçu une couche AIOps (LLM + observabilité) pour réduire le temps de résolution des incidents.";
+
+export const interests = ['Football', "Tir à l'arc"];

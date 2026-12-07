@@ -5,12 +5,12 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  ArrowRight, ArrowUpRight, Award, BadgeCheck, Briefcase, CalendarCheck, CheckCircle, Download,
+  Activity, Cloud, Database, ArrowRight, ArrowUpRight, Award, BadgeCheck, Briefcase, CalendarCheck, CheckCircle, Download,
   Gauge, Globe, GraduationCap, Mail, MapPin, Menu, MessageSquare, ShieldCheck, TrendingUp,
   Users, X, Zap,
 } from 'lucide-react';
 import {
-  availability, education, GITHUB_URL, languages, projectPitch,
+  availability, cvExperiences, cvExtraProjects, cvProfile, education, GITHUB_URL, interests, languages, projectPitch,
   type Experience, type PageData, type Project,
 } from './_lib/default-content';
 
@@ -86,30 +86,51 @@ const softSkills = [
   { icon: BadgeCheck, title: 'Autonomie et fiabilité', text: 'Habitué à gérer seul des environnements de production et des incidents en conditions réelles.' },
 ];
 
+// Compétences techniques du CV, reprises intégralement, avec pour chaque bloc
+// une phrase simple qui explique à quoi elles servent.
 const skillGroups = [
-  { title: 'Cloud et infrastructure', items: ['Amazon Web Services (AWS)', 'Microsoft Azure', 'Proxmox (virtualisation)', 'Linux'] },
-  { title: 'Automatisation et livraison', items: ['GitLab CI/CD', 'Jenkins', 'Terraform', 'Ansible', 'Docker', 'Kubernetes'] },
-  { title: 'Supervision et fiabilité', items: ['Prometheus', 'Grafana', 'Loki', 'Gestion des incidents'] },
-  { title: 'Sécurité', items: ['Sécurisation des serveurs', 'Gestion des accès (IAM)', 'Audit de vulnérabilités'] },
-  { title: 'Données et ERP', items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Odoo', 'OpenPROD'] },
-  { title: 'Développement et IA', items: ['Python', 'Bash', 'Java', 'C#', 'React', 'IA générative (LLM)'] },
+  {
+    icon: Cloud,
+    title: 'Cloud, conteneurs et infrastructure as code',
+    plain: "Héberger les applications de l'entreprise de façon fiable, sur le cloud ou sur ses propres serveurs, et automatiser leur mise en place.",
+    rows: [
+      { label: 'Cloud', items: ['AWS : EC2, VPC, IAM, RDS, S3', 'Microsoft Azure'] },
+      { label: 'Virtualisation', items: ['Proxmox VE', 'Proxmox Backup Server'] },
+      { label: 'Conteneurs', items: ['Docker', 'Kubernetes'] },
+      { label: 'Infrastructure as code', items: ['Terraform', 'Ansible', 'Puppet'] },
+    ],
+  },
+  {
+    icon: ShieldCheck,
+    title: 'CI/CD et DevSecOps',
+    plain: 'Livrer les nouvelles versions plus vite et sans erreur, en contrôlant la qualité et la sécurité à chaque étape.',
+    rows: [
+      { label: 'Intégration et déploiement continus', items: ['GitLab CI/CD (pipelines multi-étapes, runners)', 'Jenkins'] },
+      { label: 'Qualité du code', items: ['SonarQube (SAST, quality gates)'] },
+      { label: 'Sécurité', items: ['IAM et moindre privilège', 'Hardening Linux (Ubuntu, Debian)', 'Nginx (reverse proxy, TLS)'] },
+    ],
+  },
+  {
+    icon: Activity,
+    title: 'Observabilité, SRE et IA',
+    plain: "Surveiller les services en continu, détecter les incidents avant les utilisateurs et les résoudre plus vite, avec l'aide de l'IA.",
+    rows: [
+      { label: 'Supervision', items: ['Prometheus', 'Grafana', 'Loki', 'Alertmanager'] },
+      { label: 'Fiabilité (SRE)', items: ['SLI / SLO / SLA', "Gestion d'incidents", 'Réduction du MTTR'] },
+      { label: 'Intelligence artificielle', items: ['AIOps', 'LLM', 'Claude Code'] },
+    ],
+  },
+  {
+    icon: Database,
+    title: 'Données, ERP et développement',
+    plain: "Optimiser les bases de données, faire évoluer les logiciels de gestion de l'entreprise et développer des outils sur mesure.",
+    rows: [
+      { label: 'Bases de données', items: ['PostgreSQL (tuning, indexation)', 'MySQL', 'MongoDB'] },
+      { label: 'ERP', items: ['OpenPROD', 'Odoo', 'JasperReports', 'API REST'] },
+      { label: 'Langages', items: ['Python', 'Bash', 'Node.js', 'React', 'Java', 'C#'] },
+    ],
+  },
 ];
-
-// Résumé en langage clair par poste (clé = intitulé du poste). Les points
-// techniques saisis dans l'admin restent consultables dans « Détails techniques ».
-const plainHighlights: Record<string, string[]> = {
-  'Ingénieur DevOps & Cloud AWS': [
-    "Accompagnement de plus de 16 entreprises clientes (Groupe ADF, SFEI, 1Life) en tant que consultant.",
-    "Conception d'infrastructures cloud AWS qui restent disponibles même en cas de panne.",
-    "Automatisation des mises en production : +30 % de productivité pour les équipes.",
-    "Mise en place de la surveillance de 5 serveurs de production clients pour détecter les incidents avant les utilisateurs.",
-    "Pilotage de migrations de logiciels de gestion (ERP), avec bascule progressive pour limiter les risques.",
-  ],
-  'Stagiaire DevOps & ERP': [
-    "Migration du logiciel de gestion financière Odoo vers une version récente.",
-    "Automatisation des sauvegardes et mise en place de la surveillance.",
-  ],
-};
 
 const nav = [
   ['#profil', 'Profil'],
@@ -174,7 +195,7 @@ function ProjectCard({ project, index, featured }: { project: Project; index: nu
           <div className="flex flex-wrap gap-1.5">{pitch.proves.map(p => <Chip key={p} label={p} tone="blue" />)}</div>
         </div>
       )}
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+      {(project.repo_url || project.slug || isRealDemoUrl(project.demo_url)) && <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
         {project.repo_url && (
           <a href={project.repo_url} target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-900">
@@ -192,7 +213,7 @@ function ProjectCard({ project, index, featured }: { project: Project; index: nu
             En savoir plus <ArrowRight size={14} />
           </Link>
         )}
-      </div>
+      </div>}
     </motion.article>
   );
 }
@@ -200,7 +221,8 @@ function ProjectCard({ project, index, featured }: { project: Project; index: nu
 /* ---------- Expérience ---------- */
 function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
   const main = index === 0;
-  const highlights = plainHighlights[exp.title];
+  const cv = cvExperiences[exp.title];
+  const tasks = cv?.tasks ?? exp.points ?? [];
   return (
     <motion.div {...fadeUp} transition={{ delay: index * 0.05, duration: 0.45 }}
       className={`rounded-2xl border bg-white p-6 shadow-sm md:p-7 ${main ? 'border-blue-100' : 'border-slate-200'}`}>
@@ -223,35 +245,27 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
           </span>
         </div>
       </div>
-      {highlights ? (
+      {cv?.context && <p className="mt-4 text-[15px] leading-7 text-slate-700">{cv.context}</p>}
+      {cv?.results && cv.results.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {cv.results.map(r => (
+            <span key={r} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
+              <TrendingUp size={14} /> {r}
+            </span>
+          ))}
+        </div>
+      )}
+      {tasks.length > 0 && (
         <>
-          <ul className="mt-5 space-y-2.5">
-            {highlights.map((p, i) => (
+          <div className="mt-5 text-sm font-semibold text-slate-500">Missions</div>
+          <ul className="mt-2 space-y-2.5">
+            {tasks.map((p, i) => (
               <li key={i} className="flex gap-3 text-[15px] leading-7 text-slate-700">
                 <CheckCircle size={17} className="mt-1 shrink-0 text-blue-600" />{p}
               </li>
             ))}
           </ul>
-          {exp.points?.length > 0 && (
-            <details className="group mt-4 rounded-xl bg-slate-50 px-4 py-3">
-              <summary className="cursor-pointer list-none text-sm font-semibold text-slate-600 hover:text-blue-700">
-                <span className="group-open:hidden">+ Voir les détails techniques</span>
-                <span className="hidden group-open:inline">− Masquer les détails techniques</span>
-              </summary>
-              <ul className="mt-3 space-y-1.5">
-                {exp.points.map((p, i) => <li key={i} className="text-sm leading-6 text-slate-600">• {p}</li>)}
-              </ul>
-            </details>
-          )}
         </>
-      ) : exp.points?.length > 0 && (
-        <ul className="mt-5 space-y-2.5">
-          {exp.points.map((p, i) => (
-            <li key={i} className="flex gap-3 text-[15px] leading-7 text-slate-600">
-              <CheckCircle size={17} className="mt-1 shrink-0 text-blue-600" />{p}
-            </li>
-          ))}
-        </ul>
       )}
     </motion.div>
   );
@@ -309,7 +323,8 @@ export default function PageClient({ data }: { data: PageData }) {
 
   const isFeatured = (p: Project) => !!(p.slug && projectPitch[p.slug]?.featured);
   const featured = projects.filter(isFeatured);
-  const others = projects.filter(p => !isFeatured(p));
+  const known = new Set(projects.map(p => p.title?.toLowerCase()));
+  const others = [...projects.filter(p => !isFeatured(p)), ...cvExtraProjects.filter(p => !known.has(p.title.toLowerCase()))];
 
   return (
     <main id="top" className="min-h-screen overflow-x-hidden bg-white text-slate-900">
@@ -370,6 +385,10 @@ export default function PageClient({ data }: { data: PageData }) {
 
       {/* PROFIL / VALEUR */}
       <section id="profil" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-20">
+        <div className="mb-20 rounded-2xl border-l-4 border-blue-700 bg-slate-50 p-6 md:p-8">
+          <div className="mb-2 text-sm font-semibold text-blue-700">Mon profil</div>
+          <p className="text-lg leading-8 text-slate-700">{cvProfile}</p>
+        </div>
         <SectionTitle kicker="Mon métier en quelques mots" title="Ce que j'apporte à une entreprise"
           intro="L'ingénieur DevOps & Cloud fait le lien entre les développeurs et l'infrastructure : il s'assure que les applications sont livrées vite, fonctionnent sans interruption et restent sécurisées." />
         <div className="grid gap-5 md:grid-cols-2">
@@ -400,7 +419,7 @@ export default function PageClient({ data }: { data: PageData }) {
       <section id="projets" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-20">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <SectionTitle kicker="Réalisations personnelles" title="Projets"
-            intro="Des projets menés de A à Z en dehors du travail. Le code de chacun est consultable sur GitHub." />
+            intro="Des projets menés de A à Z en dehors du travail. Le code des projets publics est consultable sur GitHub." />
           <a href={github} target="_blank" rel="noopener noreferrer"
             className="mb-12 inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-slate-900 md:self-auto">
             <GithubIcon /> Tous mes projets sur GitHub <ArrowUpRight size={15} />
@@ -422,12 +441,26 @@ export default function PageClient({ data }: { data: PageData }) {
       <section id="competences" className="scroll-mt-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <SectionTitle kicker="Compétences" title="Savoir-faire et savoir-être" />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {skillGroups.map(g => (
-              <div key={g.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                <h3 className="mb-3 font-bold text-slate-900">{g.title}</h3>
-                <div className="flex flex-wrap gap-1.5">{g.items.map(s => <Chip key={s} label={s} />)}</div>
-              </div>
+          <div className="grid gap-5 lg:grid-cols-2">
+            {skillGroups.map((g, i) => (
+              <motion.div key={g.title} {...fadeUp} transition={{ delay: (i % 2) * 0.06, duration: 0.45 }}
+                className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 md:p-7">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><g.icon size={22} /></span>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900">{g.title}</h3>
+                    <p className="mt-1 text-[15px] leading-7 text-slate-600">{g.plain}</p>
+                  </div>
+                </div>
+                <dl className="mt-5 space-y-3 border-t border-slate-100 pt-5">
+                  {g.rows.map(r => (
+                    <div key={r.label} className="grid gap-1.5 sm:grid-cols-[11rem_1fr] sm:gap-3">
+                      <dt className="pt-1 text-sm font-semibold text-slate-700">{r.label}</dt>
+                      <dd className="flex flex-wrap gap-1.5">{r.items.map(it => <Chip key={it} label={it} />)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </motion.div>
             ))}
           </div>
           <div className="mt-5 grid gap-5 md:grid-cols-3">
@@ -441,6 +474,9 @@ export default function PageClient({ data }: { data: PageData }) {
           <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
             <span className="mr-2 flex items-center gap-2 font-bold text-slate-900"><Globe size={18} className="text-blue-700" /> Langues</span>
             {languages.map(l => <span key={l.name} className="text-[15px] text-slate-700"><strong className="font-semibold">{l.name}</strong> <span className="text-slate-500">({l.level.toLowerCase()})</span></span>)}
+            <span className="mx-2 hidden h-5 w-px bg-slate-200 sm:block" />
+            <span className="mr-2 font-bold text-slate-900">Centres d&apos;intérêt</span>
+            <span className="text-[15px] text-slate-700">{interests.join(' · ')}</span>
           </div>
         </div>
       </section>
