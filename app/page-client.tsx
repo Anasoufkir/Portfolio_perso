@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  ArrowRight, ArrowUpRight, Award, BadgeCheck, Briefcase, CalendarCheck, CheckCircle, Download,
+  Activity, Cloud, Database, ArrowRight, ArrowUpRight, Award, BadgeCheck, Briefcase, CalendarCheck, CheckCircle, Download,
   Gauge, Globe, GraduationCap, Mail, MapPin, Menu, MessageSquare, ShieldCheck, TrendingUp,
   Users, X, Zap,
 } from 'lucide-react';
@@ -86,13 +86,50 @@ const softSkills = [
   { icon: BadgeCheck, title: 'Autonomie et fiabilité', text: 'Habitué à gérer seul des environnements de production et des incidents en conditions réelles.' },
 ];
 
+// Compétences techniques du CV, reprises intégralement, avec pour chaque bloc
+// une phrase simple qui explique à quoi elles servent.
 const skillGroups = [
-  { title: 'Cloud et infrastructure', items: ['Amazon Web Services (AWS)', 'Microsoft Azure', 'Proxmox (virtualisation)', 'Linux'] },
-  { title: 'Automatisation et livraison', items: ['GitLab CI/CD', 'Jenkins', 'Terraform', 'Ansible', 'Docker', 'Kubernetes'] },
-  { title: 'Supervision et fiabilité', items: ['Prometheus', 'Grafana', 'Loki', 'Gestion des incidents'] },
-  { title: 'Sécurité', items: ['Sécurisation des serveurs', 'Gestion des accès (IAM)', 'Audit de vulnérabilités'] },
-  { title: 'Données et ERP', items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Odoo', 'OpenPROD'] },
-  { title: 'Développement et IA', items: ['Python', 'Bash', 'Java', 'C#', 'React', 'IA générative (LLM)'] },
+  {
+    icon: Cloud,
+    title: 'Cloud, conteneurs et infrastructure as code',
+    plain: "Héberger les applications de l'entreprise de façon fiable, sur le cloud ou sur ses propres serveurs, et automatiser leur mise en place.",
+    rows: [
+      { label: 'Cloud', items: ['AWS : EC2, VPC, IAM, RDS, S3', 'Microsoft Azure'] },
+      { label: 'Virtualisation', items: ['Proxmox VE', 'Proxmox Backup Server'] },
+      { label: 'Conteneurs', items: ['Docker', 'Kubernetes'] },
+      { label: 'Infrastructure as code', items: ['Terraform', 'Ansible', 'Puppet'] },
+    ],
+  },
+  {
+    icon: ShieldCheck,
+    title: 'CI/CD et DevSecOps',
+    plain: 'Livrer les nouvelles versions plus vite et sans erreur, en contrôlant la qualité et la sécurité à chaque étape.',
+    rows: [
+      { label: 'Intégration et déploiement continus', items: ['GitLab CI/CD (pipelines multi-étapes, runners)', 'Jenkins'] },
+      { label: 'Qualité du code', items: ['SonarQube (SAST, quality gates)'] },
+      { label: 'Sécurité', items: ['IAM et moindre privilège', 'Hardening Linux (Ubuntu, Debian)', 'Nginx (reverse proxy, TLS)'] },
+    ],
+  },
+  {
+    icon: Activity,
+    title: 'Observabilité, SRE et IA',
+    plain: "Surveiller les services en continu, détecter les incidents avant les utilisateurs et les résoudre plus vite, avec l'aide de l'IA.",
+    rows: [
+      { label: 'Supervision', items: ['Prometheus', 'Grafana', 'Loki', 'Alertmanager'] },
+      { label: 'Fiabilité (SRE)', items: ['SLI / SLO / SLA', "Gestion d'incidents", 'Réduction du MTTR'] },
+      { label: 'Intelligence artificielle', items: ['AIOps', 'LLM', 'Claude Code'] },
+    ],
+  },
+  {
+    icon: Database,
+    title: 'Données, ERP et développement',
+    plain: "Optimiser les bases de données, faire évoluer les logiciels de gestion de l'entreprise et développer des outils sur mesure.",
+    rows: [
+      { label: 'Bases de données', items: ['PostgreSQL (tuning, indexation)', 'MySQL', 'MongoDB'] },
+      { label: 'ERP', items: ['OpenPROD', 'Odoo', 'JasperReports', 'API REST'] },
+      { label: 'Langages', items: ['Python', 'Bash', 'Node.js', 'React', 'Java', 'C#'] },
+    ],
+  },
 ];
 
 // Résumé en langage clair par poste (clé = intitulé du poste). Les points
@@ -422,12 +459,26 @@ export default function PageClient({ data }: { data: PageData }) {
       <section id="competences" className="scroll-mt-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <SectionTitle kicker="Compétences" title="Savoir-faire et savoir-être" />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {skillGroups.map(g => (
-              <div key={g.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                <h3 className="mb-3 font-bold text-slate-900">{g.title}</h3>
-                <div className="flex flex-wrap gap-1.5">{g.items.map(s => <Chip key={s} label={s} />)}</div>
-              </div>
+          <div className="grid gap-5 lg:grid-cols-2">
+            {skillGroups.map((g, i) => (
+              <motion.div key={g.title} {...fadeUp} transition={{ delay: (i % 2) * 0.06, duration: 0.45 }}
+                className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 md:p-7">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><g.icon size={22} /></span>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900">{g.title}</h3>
+                    <p className="mt-1 text-[15px] leading-7 text-slate-600">{g.plain}</p>
+                  </div>
+                </div>
+                <dl className="mt-5 space-y-3 border-t border-slate-100 pt-5">
+                  {g.rows.map(r => (
+                    <div key={r.label} className="grid gap-1.5 sm:grid-cols-[11rem_1fr] sm:gap-3">
+                      <dt className="pt-1 text-sm font-semibold text-slate-700">{r.label}</dt>
+                      <dd className="flex flex-wrap gap-1.5">{r.items.map(it => <Chip key={it} label={it} />)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </motion.div>
             ))}
           </div>
           <div className="mt-5 grid gap-5 md:grid-cols-3">
