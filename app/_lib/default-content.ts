@@ -46,8 +46,8 @@ export const defaultExperiences: Experience[] = [
     period: 'Sept. 2024 — Oct. 2026', type: 'CDI', title: 'Ingénieur DevOps & Cloud AWS', company: 'Kazacube',
     location: 'Paris', badge: '16+ clients',
     points: [
-      'Conception et sécurisation d\'architectures AWS haute disponibilité (EC2, RDS, S3, IAM, VPC) et administration d\'une infrastructure Proxmox VE (48 cœurs, 128 Go).',
-      'Pilotage des montées de version ERP OpenPROD (PostgreSQL 14, Ubuntu 22.04) : provisioning, capacity planning, bascule progressive et plan de retour arrière.',
+      'Conception d\'infrastructures cloud AWS sécurisées et haute disponibilité, et administration de l\'infrastructure de virtualisation de production (Proxmox).',
+      'Pilotage des mises à niveau des serveurs, des bases de données et de l\'ERP des clients, sans interruption de service.',
       'Déploiement de Prometheus, Grafana, Loki et Alertmanager sur 5 serveurs de production clients : dashboards as code, exporters Python, alerting.',
       'Conception d\'une couche AIOps reliant des LLM aux métriques et logs pour accélérer le diagnostic d\'incidents et réduire le MTTR.',
       'Industrialisation des déploiements (Terraform, Ansible, Puppet) et optimisation des pipelines GitLab CI/CD avec SonarQube : +30 % de productivité.',
@@ -60,7 +60,7 @@ export const defaultExperiences: Experience[] = [
     period: 'Mars 2024 — Août 2024', type: 'Stage', title: 'Stagiaire DevOps & ERP', company: 'Kazacube',
     location: 'Paris', badge: '',
     points: [
-      'Migration de l\'ERP Odoo v8 vers v15 (module finance).',
+      'Migration de l\'ERP Odoo vers une version récente (module finance).',
       'Automatisation des sauvegardes en Bash et Python, mise en place du monitoring.',
     ],
     techs: ['Odoo', 'Python', 'Bash', 'PostgreSQL'],
@@ -259,25 +259,25 @@ export const projectPitch: Record<string, { label: string; pitch: string; proves
 export const cvExperiences: Record<string, { context?: string; results?: string[]; tasks: string[]; techs?: string[] }> = {
   'Ingénieur DevOps & Cloud AWS': {
     context: "Intégrateur ERP et GitLab, partenaire d'Objectif PI (éditeur d'OpenPROD). Consultant en prestation pour plus de 16 clients français et internationaux.",
-    techs: ['AWS (EC2, RDS, S3, IAM, VPC)', 'Proxmox VE', 'Ubuntu Server LTS (22.04, 24.04)', 'Debian', 'PostgreSQL 14', 'OpenPROD', 'Terraform', 'Ansible', 'Puppet', 'GitLab CI/CD', 'SonarQube', 'Prometheus', 'Grafana', 'Loki', 'Alertmanager', 'Python', 'LLM / AIOps'],
+    techs: ['AWS (EC2, RDS, S3, IAM, VPC)', 'Proxmox VE', 'Linux (Ubuntu, Debian)', 'PostgreSQL', 'OpenPROD', 'Terraform', 'Ansible', 'Puppet', 'GitLab CI/CD', 'SonarQube', 'Prometheus', 'Grafana', 'Loki', 'Alertmanager', 'Python', 'LLM / AIOps'],
     results: ['16+ clients français et internationaux', '+30 % de productivité CI/CD', '5 serveurs de production supervisés'],
     tasks: [
-      "Conçu des infrastructures AWS haute disponibilité (EC2, RDS, S3, IAM, VPC) et administré un cluster Proxmox VE de production (48 cœurs, 128 Go).",
-      "Mené les montées de version de serveurs Ubuntu et Debian, de PostgreSQL et de l'ERP OpenPROD, avec bascule progressive et retour arrière prévu.",
-      "Mis en place la supervision de 5 serveurs de production clients (Prometheus, Grafana, Loki, Alertmanager) pour détecter les incidents avant les utilisateurs.",
-      "Créé une couche AIOps (IA + supervision) qui accélère le diagnostic des incidents et réduit le temps de résolution (MTTR).",
-      "Automatisé les déploiements (Terraform, Ansible, Puppet) et optimisé les pipelines GitLab CI/CD avec SonarQube : +30 % de productivité.",
-      "Sécurisé les serveurs et GitLab : accès SSH nominatifs par clé, fail2ban, réduction de la surface d'exposition, analyse forensique après incident.",
-      "Assuré l'exploitation et la résolution des incidents de production, optimisé PostgreSQL et étudié la migration de Mattermost vers AWS.",
+      "Conçu des infrastructures cloud AWS sécurisées et haute disponibilité, qui restent en ligne même en cas de panne, et administré la virtualisation de production (Proxmox).",
+      "Piloté les mises à niveau des serveurs, des bases de données et de l'ERP OpenPROD des clients, sans interruption de service ni perte de données.",
+      "Mis en place la supervision des serveurs de production clients (Prometheus, Grafana) pour détecter les incidents avant qu'ils n'impactent les utilisateurs.",
+      "Créé une solution AIOps qui utilise l'IA pour diagnostiquer les incidents plus vite et réduire le temps de résolution.",
+      "Automatisé les déploiements (Terraform, Ansible) et les chaînes CI/CD GitLab : +30 % de productivité pour les équipes de développement.",
+      "Renforcé la sécurité des serveurs et de GitLab : contrôle des accès, protection contre les intrusions et analyse après incident.",
+      "Garanti la disponibilité des services clients en production : résolution des incidents, optimisation des performances et études de migration vers le cloud.",
     ],
   },
   'Stagiaire DevOps & ERP': {
     tasks: [
-      "Migré l'ERP Odoo de la version 8 à la version 15 (module finance).",
+      "Migré l'ERP Odoo vers une version récente (module finance), sans perte de données.",
       'Automatisé les sauvegardes avec des scripts Bash et Python.',
       'Mis en place la supervision des serveurs.',
     ],
-    techs: ['Odoo v8 → v15', 'PostgreSQL', 'Linux', 'Bash', 'Python'],
+    techs: ['Odoo', 'PostgreSQL', 'Linux', 'Bash', 'Python'],
   },
   'Développeur Full Stack .NET': {
     tasks: [
