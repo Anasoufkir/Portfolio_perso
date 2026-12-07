@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Activity, ArrowRight, ArrowUpRight, Award, Boxes, CheckCircle, Cloud, Code2, Database, Download,
-  GitCommitHorizontal, Globe, GraduationCap, HardDrive, Lock, Mail, MapPin, Menu, Rocket, Server,
-  ShieldCheck, Terminal, TestTube2, Workflow, X,
+  ArrowRight, ArrowUpRight, Award, BadgeCheck, Briefcase, CalendarCheck, CheckCircle, Download,
+  Gauge, Globe, GraduationCap, Mail, MapPin, Menu, MessageSquare, ShieldCheck, TrendingUp,
+  Users, X, Zap,
 } from 'lucide-react';
 import {
-  availability, education, GITHUB_URL, languages, projectOps,
+  availability, education, GITHUB_URL, languages, projectPitch,
   type Experience, type PageData, type Project,
 } from './_lib/default-content';
 
@@ -37,31 +37,22 @@ const fadeUp = {
   viewport: { once: true, margin: '-60px' },
 };
 
-function Tag({ label }: { label: string }) {
+function Chip({ label, tone = 'slate' }: { label: string; tone?: 'slate' | 'blue' }) {
   return (
-    <span className="inline-flex items-center rounded border border-slate-700/80 bg-slate-800/60 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+    <span className={tone === 'blue'
+      ? 'inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700'
+      : 'inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600'}>
       {label}
     </span>
   );
 }
 
-function SectionTitle({ cmd, title, intro }: { cmd: string; title: string; intro?: string }) {
+function SectionTitle({ kicker, title, intro }: { kicker: string; title: string; intro?: string }) {
   return (
-    <div className="mb-12 max-w-3xl">
-      <div className="mb-3 font-mono text-sm text-emerald-400"><span className="text-slate-500">$</span> {cmd}</div>
-      <h2 className="text-3xl font-bold tracking-tight text-white md:text-4xl">{title}</h2>
-      {intro && <p className="mt-4 text-base leading-7 text-slate-400">{intro}</p>}
-    </div>
-  );
-}
-
-function WindowBar({ title }: { title: string }) {
-  return (
-    <div className="flex items-center gap-2 border-b border-slate-800 bg-slate-900/80 px-4 py-2.5">
-      <span className="h-3 w-3 rounded-full bg-red-500/80" />
-      <span className="h-3 w-3 rounded-full bg-amber-400/80" />
-      <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
-      <span className="ml-3 font-mono text-xs text-slate-500">{title}</span>
+    <div className="mb-12 max-w-2xl">
+      <div className="mb-3 text-sm font-semibold text-blue-700">{kicker}</div>
+      <h2 className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">{title}</h2>
+      {intro && <p className="mt-4 text-lg leading-8 text-slate-600">{intro}</p>}
     </div>
   );
 }
@@ -74,66 +65,93 @@ function shortUrl(url: string) {
   return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 }
 
-/* ---------- Données fixes ---------- */
-const pipeline = [
-  { icon: Code2, stage: 'code', tools: ['Git', 'GitLab', 'Python', 'Bash'] },
-  { icon: Boxes, stage: 'build', tools: ['Docker', 'GitLab CI', 'Jenkins'] },
-  { icon: TestTube2, stage: 'test', tools: ['SonarQube', 'Quality gates', 'SAST'] },
-  { icon: Workflow, stage: 'provision', tools: ['Terraform', 'Ansible', 'Puppet'] },
-  { icon: Rocket, stage: 'deploy', tools: ['Kubernetes', 'Compose', 'Rolling / canary'] },
-  { icon: Cloud, stage: 'run', tools: ['AWS', 'Proxmox VE', 'Nginx', 'PostgreSQL'] },
-  { icon: Activity, stage: 'observe', tools: ['Prometheus', 'Grafana', 'Loki', 'Alertmanager'] },
-  { icon: ShieldCheck, stage: 'secure', tools: ['IAM', 'Hardening', 'fail2ban', 'CVE audit'] },
+/* ---------- Données fixes (langage clair, orienté impact) ---------- */
+const keyFigures = [
+  { value: '2 ans', label: "d'expérience en entreprise comme ingénieur DevOps & Cloud" },
+  { value: '16+', label: 'entreprises clientes accompagnées (Groupe ADF, SFEI, 1Life…)' },
+  { value: '+30 %', label: 'de productivité pour les équipes de développement' },
+  { value: 'AWS', label: 'certifié Solutions Architect, référence du cloud' },
 ];
 
-const metrics = [
-  { value: '16+', label: 'clients en production', sub: 'Groupe ADF, SFEI, 1Life' },
-  { value: '+30 %', label: 'productivité CI/CD', sub: 'GitLab CI + SonarQube' },
-  { value: '5', label: 'serveurs prod monitorés', sub: 'Prometheus · Grafana · Loki' },
-  { value: '48c / 128 Go', label: 'cluster Proxmox VE', sub: 'VMs de production' },
+const values = [
+  { icon: Gauge, title: 'Des services toujours disponibles', text: "Je conçois des infrastructures qui restent en ligne même en cas de panne d'un serveur, pour que clients et équipes ne soient pas bloqués." },
+  { icon: Zap, title: 'Des mises en production plus rapides', text: "J'automatise les étapes répétitives entre le code et la mise en ligne : moins d'erreurs humaines et des livraisons plus fréquentes (+30 % de productivité chez Kazacube)." },
+  { icon: TrendingUp, title: 'Des incidents détectés plus tôt', text: "Je mets en place des tableaux de bord et des alertes qui signalent un problème avant que les utilisateurs ne le remarquent, et j'utilise l'IA pour en trouver la cause plus vite." },
+  { icon: ShieldCheck, title: 'Des systèmes mieux protégés', text: "Je sécurise les serveurs et les accès, et j'ai développé un outil d'audit qui repère les failles connues et indique quoi corriger en priorité." },
 ];
+
+const softSkills = [
+  { icon: Users, title: 'Relation client', text: "16 entreprises accompagnées en prestation : comprendre le besoin, expliquer les choix, rendre compte." },
+  { icon: MessageSquare, title: 'Pédagogie', text: 'Capable de vulgariser un sujet technique pour une direction, un utilisateur ou une équipe métier.' },
+  { icon: BadgeCheck, title: 'Autonomie et fiabilité', text: 'Habitué à gérer seul des environnements de production et des incidents en conditions réelles.' },
+];
+
+const skillGroups = [
+  { title: 'Cloud et infrastructure', items: ['Amazon Web Services (AWS)', 'Microsoft Azure', 'Proxmox (virtualisation)', 'Linux'] },
+  { title: 'Automatisation et livraison', items: ['GitLab CI/CD', 'Jenkins', 'Terraform', 'Ansible', 'Docker', 'Kubernetes'] },
+  { title: 'Supervision et fiabilité', items: ['Prometheus', 'Grafana', 'Loki', 'Gestion des incidents'] },
+  { title: 'Sécurité', items: ['Sécurisation des serveurs', 'Gestion des accès (IAM)', 'Audit de vulnérabilités'] },
+  { title: 'Données et ERP', items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Odoo', 'OpenPROD'] },
+  { title: 'Développement et IA', items: ['Python', 'Bash', 'Java', 'C#', 'React', 'IA générative (LLM)'] },
+];
+
+// Résumé en langage clair par poste (clé = intitulé du poste). Les points
+// techniques saisis dans l'admin restent consultables dans « Détails techniques ».
+const plainHighlights: Record<string, string[]> = {
+  'Ingénieur DevOps & Cloud AWS': [
+    "Accompagnement de plus de 16 entreprises clientes (Groupe ADF, SFEI, 1Life) en tant que consultant.",
+    "Conception d'infrastructures cloud AWS qui restent disponibles même en cas de panne.",
+    "Automatisation des mises en production : +30 % de productivité pour les équipes.",
+    "Mise en place de la surveillance de 5 serveurs de production clients pour détecter les incidents avant les utilisateurs.",
+    "Pilotage de migrations de logiciels de gestion (ERP), avec bascule progressive pour limiter les risques.",
+  ],
+  'Stagiaire DevOps & ERP': [
+    "Migration du logiciel de gestion financière Odoo vers une version récente.",
+    "Automatisation des sauvegardes et mise en place de la surveillance.",
+  ],
+};
 
 const nav = [
-  ['#pipeline', 'Pipeline'],
-  ['#projets', 'Projets'],
-  ['#architecture', 'Architecture'],
+  ['#profil', 'Profil'],
   ['#experience', 'Expérience'],
-  ['#formation', 'Certifications'],
-  ['#contact', 'Contact'],
+  ['#projets', 'Projets'],
+  ['#competences', 'Compétences'],
+  ['#formation', 'Formation'],
 ];
 
 /* ---------- Header ---------- */
-function Header() {
+function Header({ name, title }: { name: string; title: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-        <a href="#top" className="flex items-center gap-2 font-mono text-sm text-slate-200">
-          <Terminal size={16} className="text-emerald-400" />
-          <span>anas<span className="text-slate-500">@</span>oufkir<span className="text-slate-500">:~$</span></span>
-          <span className="inline-block h-4 w-2 animate-pulse bg-emerald-400" />
+        <a href="#top" className="flex items-center gap-3">
+          <span className="relative h-9 w-9 overflow-hidden rounded-full border border-slate-200">
+            <Image unoptimized src="/photo.jpg" alt={name} fill className="object-cover object-top" />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-sm font-bold text-slate-900">{name}</span>
+            <span className="hidden text-xs text-slate-500 sm:block">{title}</span>
+          </span>
         </a>
-        <nav className="hidden items-center gap-6 font-mono text-[13px] text-slate-400 lg:flex">
-          {nav.map(([h, l]) => <a key={h} href={h} className="transition hover:text-emerald-400">{l}</a>)}
+        <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex">
+          {nav.map(([h, l]) => <a key={h} href={h} className="transition hover:text-blue-700">{l}</a>)}
         </nav>
         <div className="flex items-center gap-2">
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub"
-            className="hidden rounded-md p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white sm:inline-flex">
-            <GithubIcon size={18} />
-          </a>
+          <a href="#contact" className="hidden rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:inline-flex">Contact</a>
           <a href="/Anas_Oufkir_CV.pdf" download
-            className="inline-flex items-center gap-2 rounded-md bg-emerald-500 px-3.5 py-2 font-mono text-xs font-semibold text-slate-950 transition hover:bg-emerald-400">
-            <Download size={14} /> cv.pdf
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+            <Download size={15} /> Mon CV
           </a>
-          <button onClick={() => setOpen(o => !o)} aria-label="Menu" className="rounded-md p-2 text-slate-300 hover:bg-slate-800 lg:hidden">
+          <button onClick={() => setOpen(o => !o)} aria-label="Menu" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
       {open && (
-        <nav className="border-t border-slate-800 px-6 py-3 font-mono lg:hidden">
-          {nav.map(([h, l]) => (
-            <a key={h} href={h} onClick={() => setOpen(false)} className="block py-2 text-sm text-slate-300 hover:text-emerald-400">{l}</a>
+        <nav className="border-t border-slate-200 px-6 py-3 lg:hidden">
+          {[...nav, ['#contact', 'Contact']].map(([h, l]) => (
+            <a key={h} href={h} onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{l}</a>
           ))}
         </nav>
       )}
@@ -141,205 +159,100 @@ function Header() {
   );
 }
 
-/* ---------- Terminal du hero ---------- */
-function HeroTerminal({ name, title, location, certs }: { name: string; title: string; location?: string; certs: string[] }) {
-  const lines: { cmd: string; out: React.ReactNode }[] = [
-    { cmd: 'whoami', out: <span className="text-white">{name} <span className="text-slate-500">—</span> <span className="text-cyan-300">{title}</span></span> },
-    { cmd: 'cat stack.yaml', out: (
-      <div className="text-slate-300">
-        <div><span className="text-violet-300">cloud</span>: [AWS, Proxmox VE, Azure]</div>
-        <div><span className="text-violet-300">iac</span>: [Terraform, Ansible, Puppet]</div>
-        <div><span className="text-violet-300">ci_cd</span>: [GitLab CI, Jenkins, SonarQube]</div>
-        <div><span className="text-violet-300">containers</span>: [Docker, Kubernetes]</div>
-        <div><span className="text-violet-300">observability</span>: [Prometheus, Grafana, Loki]</div>
-      </div>
-    ) },
-    { cmd: 'kubectl get certifications', out: (
-      <div className="text-slate-300">
-        <div className="flex justify-between gap-4 text-slate-500"><span>NAME</span><span>STATUS</span></div>
-        {certs.slice(0, 2).map(c => (
-          <div key={c} className="flex justify-between gap-4"><span className="truncate">{c}</span><span className="shrink-0 text-emerald-400">Valid</span></div>
-        ))}
-      </div>
-    ) },
-    { cmd: 'uptime', out: <span className="text-slate-300">2+ ans en production · {location || 'Paris'} · <span className="text-emerald-400">ouvert aux opportunités</span></span> },
-  ];
-  const [shown, setShown] = useState(1);
-  useEffect(() => {
-    if (shown >= lines.length) return;
-    const t = setTimeout(() => setShown(s => s + 1), 650);
-    return () => clearTimeout(t);
-  }, [shown, lines.length]);
-
-  return (
-    <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950/90 shadow-2xl shadow-emerald-950/30">
-      <WindowBar title="anas@oufkir: ~" />
-      <div className="space-y-3 break-words p-4 font-mono text-[12px] leading-6 sm:p-5 sm:text-[13px]">
-        {lines.slice(0, shown).map(l => (
-          <motion.div key={l.cmd} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
-            <div><span className="text-emerald-400">➜</span> <span className="text-cyan-400">~</span> <span className="text-slate-100">{l.cmd}</span></div>
-            <div className="pl-4">{l.out}</div>
-          </motion.div>
-        ))}
-        <div><span className="text-emerald-400">➜</span> <span className="text-cyan-400">~</span> <span className="inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-slate-300" /></div>
-      </div>
-    </div>
-  );
-}
-
 /* ---------- Projet ---------- */
 function ProjectCard({ project, index, featured }: { project: Project; index: number; featured: boolean }) {
-  const ops = project.slug ? projectOps[project.slug] : undefined;
+  const pitch = project.slug ? projectPitch[project.slug] : undefined;
   return (
     <motion.article {...fadeUp} transition={{ delay: (index % 3) * 0.06, duration: 0.45 }}
-      className="group flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 transition hover:border-emerald-500/50 hover:bg-slate-900">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-3 font-mono text-xs">
-        <span className="text-emerald-400">{ops?.domain || project.category}</span>
+      className={`flex flex-col rounded-2xl border bg-white p-6 shadow-sm transition hover:shadow-md ${featured ? 'border-blue-100' : 'border-slate-200'}`}>
+      <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-blue-700">{pitch?.label || project.category}</div>
+      <h3 className={`font-bold text-slate-900 ${featured ? 'text-xl' : 'text-lg'}`}>{project.title}</h3>
+      <p className="mt-2 flex-1 text-[15px] leading-7 text-slate-600">{pitch?.pitch || project.description}</p>
+      {pitch?.proves && pitch.proves.length > 0 && (
+        <div className="mt-4">
+          <div className="mb-2 text-xs font-semibold text-slate-500">Compétences démontrées</div>
+          <div className="flex flex-wrap gap-1.5">{pitch.proves.map(p => <Chip key={p} label={p} tone="blue" />)}</div>
+        </div>
+      )}
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
         {project.repo_url && (
-          <a href={project.repo_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-slate-500 transition hover:text-white">
-            <GithubIcon size={14} className="shrink-0" /> <span className="truncate">{shortUrl(project.repo_url).replace('github.com/', '')}</span>
+          <a href={project.repo_url} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-900">
+            <GithubIcon size={15} /> Voir sur GitHub
           </a>
         )}
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className={`font-bold text-white ${featured ? 'text-xl' : 'text-lg'}`}>{project.title}</h3>
-        <p className="mt-2 text-sm leading-6 text-slate-400">{project.description}</p>
-        {featured && ops && ops.ops.length > 0 && (
-          <ul className="mt-4 space-y-1.5 font-mono text-xs text-slate-300">
-            {ops.ops.map(o => <li key={o} className="flex gap-2"><span className="text-emerald-400">✓</span>{o}</li>)}
-          </ul>
+        {isRealDemoUrl(project.demo_url) && (
+          <a href={project.demo_url!} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-50">
+            <Globe size={15} /> Voir en ligne
+          </a>
         )}
-        <div className="mt-5 flex flex-1 flex-wrap content-end gap-1.5">{(project.stack || []).map(s => <Tag key={s} label={s} />)}</div>
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-4">
-          {project.repo_url && (
-            <a href={project.repo_url} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 transition hover:bg-emerald-300">
-              <GithubIcon size={14} /> Code source
-            </a>
-          )}
-          {isRealDemoUrl(project.demo_url) && (
-            <a href={project.demo_url!} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500">
-              <Globe size={13} /> En ligne
-            </a>
-          )}
-          {project.slug && (
-            <Link href={`/projets/${project.slug}`} className="ml-auto inline-flex items-center gap-1 font-mono text-xs text-slate-500 transition hover:text-emerald-400">
-              détails <ArrowRight size={12} />
-            </Link>
-          )}
-        </div>
+        {project.slug && (
+          <Link href={`/projets/${project.slug}`} className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition hover:text-blue-700">
+            En savoir plus <ArrowRight size={14} />
+          </Link>
+        )}
       </div>
     </motion.article>
   );
 }
 
-/* ---------- Architecture du portfolio ---------- */
-const accents = {
-  emerald: ['text-emerald-400', 'border-emerald-500/40'],
-  cyan: ['text-cyan-400', 'border-cyan-500/40'],
-  violet: ['text-violet-400', 'border-violet-500/40'],
-  amber: ['text-amber-400', 'border-amber-500/40'],
-} as const;
-
-function ArchNode({ icon: Icon, title, lines, accent = 'emerald' }: { icon: typeof Server; title: string; lines: string[]; accent?: keyof typeof accents }) {
-  const [text, border] = accents[accent];
+/* ---------- Expérience ---------- */
+function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
+  const main = index === 0;
+  const highlights = plainHighlights[exp.title];
   return (
-    <div className={`rounded-lg border bg-slate-950/80 p-4 ${border}`}>
-      <div className={`mb-2 flex items-center gap-2 font-mono text-sm font-semibold ${text}`}><Icon size={16} />{title}</div>
-      <ul className="space-y-0.5 font-mono text-[11px] leading-5 text-slate-400">{lines.map(l => <li key={l}>{l}</li>)}</ul>
-    </div>
-  );
-}
-
-function Arrow({ label }: { label: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-1 font-mono text-[10px] text-slate-500">
-      <span className="h-4 w-px bg-gradient-to-b from-slate-600 to-emerald-500" />
-      <span className="my-1">{label}</span>
-      <span className="text-emerald-500">▼</span>
-    </div>
-  );
-}
-
-function Architecture() {
-  return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_1fr] [&>*]:min-w-0">
-      <motion.div {...fadeUp} transition={{ duration: 0.5 }} className="rounded-xl border border-slate-800 bg-slate-900/40 p-6">
-        <div className="mx-auto max-w-md">
-          <ArchNode icon={Globe} title="Visiteur" lines={['https://anasoufkir.com']} accent="cyan" />
-          <Arrow label="HTTPS :443" />
-          <ArchNode icon={Lock} title="Nginx · reverse proxy" lines={['TLS Let\'s Encrypt, en-têtes de sécurité', 'proxy_pass → 127.0.0.1:3001']} accent="amber" />
-          <Arrow label="HTTP :3001 (localhost)" />
-          <div className="rounded-lg border border-dashed border-slate-700 p-3">
-            <div className="mb-3 font-mono text-[11px] text-slate-500">docker compose · VPS Ubuntu 24.04</div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <ArchNode icon={Boxes} title="portfolio-app" lines={['Next.js standalone', 'user nextjs (non root)', 'healthcheck HTTP']} />
-              <ArchNode icon={Database} title="portfolio-db" lines={['PostgreSQL 16 alpine', 'healthcheck pg_isready', 'schéma init auto']} accent="violet" />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2 font-mono text-[11px] text-slate-400">
-              {['pgdata', 'uploads', 'media'].map(v => (
-                <span key={v} className="inline-flex items-center gap-1.5 rounded border border-slate-700 px-2 py-1"><HardDrive size={11} /> volume:{v}</span>
-              ))}
+    <motion.div {...fadeUp} transition={{ delay: index * 0.05, duration: 0.45 }}
+      className={`rounded-2xl border bg-white p-6 shadow-sm md:p-7 ${main ? 'border-blue-100' : 'border-slate-200'}`}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><Briefcase size={20} /></span>
+          <div>
+            <h3 className="text-lg font-bold text-slate-900">{exp.title}</h3>
+            <div className="mt-0.5 text-[15px] text-slate-600">
+              <span className="font-semibold text-slate-800">{exp.company}</span>
+              {exp.location && <> · {exp.location}</>}
             </div>
           </div>
         </div>
-      </motion.div>
-
-      <motion.div {...fadeUp} transition={{ delay: 0.1, duration: 0.5 }} className="flex flex-col gap-5">
-        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
-          <WindowBar title="deploy.sh" />
-          <pre className="overflow-x-auto p-5 font-mono text-[12px] leading-6 text-slate-300">
-            <span className="text-slate-500"># mise à jour en production</span>{'\n'}
-            <span className="text-emerald-400">$</span> git pull{'\n'}
-            <span className="text-emerald-400">$</span> docker compose up -d --build{'\n'}
-            <span className="text-slate-500"> ✔ portfolio-db   Healthy</span>{'\n'}
-            <span className="text-slate-500"> ✔ portfolio-app  Started</span>{'\n'}
-            <span className="text-emerald-400">$</span> docker compose ps{'\n'}
-            <span className="text-slate-400">portfolio-app   Up (healthy)   127.0.0.1:3001-&gt;3000</span>{'\n'}
-            <span className="text-slate-400">portfolio-db    Up (healthy)   5432/tcp</span>
-          </pre>
+        <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+          <span className="text-sm font-medium text-slate-500">{exp.period}</span>
+          <span className="flex gap-1.5">
+            {exp.type && <Chip label={exp.type} />}
+            {exp.badge && <Chip label={exp.badge} tone="blue" />}
+          </span>
         </div>
-        <ul className="space-y-3 text-sm text-slate-400">
-          {[
-            ['Image multi-étapes', 'dépendances, build et runtime séparés : image finale légère, sans outils de build.'],
-            ['Moindre privilège', 'conteneur non root, port publié uniquement en local derrière Nginx, session admin signée HMAC.'],
-            ['Données persistantes', 'base, captures et CV dans des volumes : un rebuild ne perd rien.'],
-            ['Zéro configuration manuelle', 'schéma et contenu initial créés au premier démarrage.'],
-          ].map(([t, d]) => (
-            <li key={t} className="flex gap-3"><CheckCircle size={16} className="mt-0.5 shrink-0 text-emerald-400" /><span><span className="font-semibold text-slate-200">{t}</span> : {d}</span></li>
-          ))}
-        </ul>
-        <a href={`${GITHUB_URL}/Portfolio_perso`} target="_blank" rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 self-start rounded-md border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-emerald-500 hover:text-emerald-300">
-          <GithubIcon /> Voir le Dockerfile et le compose <ArrowUpRight size={14} />
-        </a>
-      </motion.div>
-    </div>
-  );
-}
-
-/* ---------- Expérience (style git log) ---------- */
-function ExperienceItem({ exp, index }: { exp: Experience; index: number }) {
-  return (
-    <motion.div {...fadeUp} transition={{ delay: index * 0.05, duration: 0.45 }} className="relative pl-9">
-      <span className="absolute left-0 top-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full border border-emerald-500/60 bg-[#070b12] text-emerald-400">
-        <GitCommitHorizontal size={14} />
-      </span>
-      <div className="font-mono text-xs text-amber-300/90">{exp.period}{exp.type ? <span className="text-slate-500"> · {exp.type}</span> : null}</div>
-      <h3 className="mt-1 text-lg font-bold text-white">{exp.title} <span className="font-normal text-slate-400">@ {exp.company}</span></h3>
-      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-        {exp.location && <span className="inline-flex items-center gap-1"><MapPin size={11} />{exp.location}</span>}
-        {exp.badge && <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] text-emerald-300">{exp.badge}</span>}
       </div>
-      {exp.points?.length > 0 && (
-        <ul className="mt-3 space-y-1.5">
+      {highlights ? (
+        <>
+          <ul className="mt-5 space-y-2.5">
+            {highlights.map((p, i) => (
+              <li key={i} className="flex gap-3 text-[15px] leading-7 text-slate-700">
+                <CheckCircle size={17} className="mt-1 shrink-0 text-blue-600" />{p}
+              </li>
+            ))}
+          </ul>
+          {exp.points?.length > 0 && (
+            <details className="group mt-4 rounded-xl bg-slate-50 px-4 py-3">
+              <summary className="cursor-pointer list-none text-sm font-semibold text-slate-600 hover:text-blue-700">
+                <span className="group-open:hidden">+ Voir les détails techniques</span>
+                <span className="hidden group-open:inline">− Masquer les détails techniques</span>
+              </summary>
+              <ul className="mt-3 space-y-1.5">
+                {exp.points.map((p, i) => <li key={i} className="text-sm leading-6 text-slate-600">• {p}</li>)}
+              </ul>
+            </details>
+          )}
+        </>
+      ) : exp.points?.length > 0 && (
+        <ul className="mt-5 space-y-2.5">
           {exp.points.map((p, i) => (
-            <li key={i} className="flex gap-2.5 text-sm leading-6 text-slate-400"><span className="font-mono text-emerald-500">+</span>{p}</li>
+            <li key={i} className="flex gap-3 text-[15px] leading-7 text-slate-600">
+              <CheckCircle size={17} className="mt-1 shrink-0 text-blue-600" />{p}
+            </li>
           ))}
         </ul>
       )}
-      {exp.techs?.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{exp.techs.map(t => <Tag key={t} label={t} />)}</div>}
     </motion.div>
   );
 }
@@ -360,141 +273,137 @@ function ContactForm({ email }: { email: string }) {
       if (r.ok) setForm({ name: '', email: '', subject: '', message: '' });
     } catch { setStatus('error'); }
   };
-  const cls = 'w-full rounded-md border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-sm text-slate-100 placeholder:text-slate-600 outline-none transition focus:border-emerald-500';
+  const cls = 'w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100';
   if (status === 'success') return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-12 text-center">
-      <CheckCircle size={40} className="mb-4 text-emerald-400" />
-      <p className="font-mono text-emerald-300">200 OK · message envoyé</p>
-      <button onClick={() => setStatus('idle')} className="mt-6 rounded-md border border-slate-700 px-4 py-2 text-sm text-slate-300">Nouveau message</button>
+    <div className="flex flex-col items-center justify-center rounded-2xl bg-white p-12 text-center shadow-sm">
+      <CheckCircle size={44} className="mb-4 text-emerald-500" />
+      <p className="text-lg font-semibold text-slate-900">Merci, votre message est bien envoyé.</p>
+      <p className="mt-1 text-slate-600">Je vous réponds rapidement.</p>
+      <button onClick={() => setStatus('idle')} className="mt-6 rounded-lg border border-slate-300 px-5 py-2.5 text-sm text-slate-700">Nouveau message</button>
     </div>
   );
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60">
-      <WindowBar title="POST /contact" />
-      <div className="p-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block"><span className="mb-1.5 block font-mono text-xs text-slate-500">name *</span><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className={cls} placeholder="Votre nom" /></label>
-          <label className="block"><span className="mb-1.5 block font-mono text-xs text-slate-500">email *</span><input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={cls} placeholder="vous@entreprise.com" /></label>
-        </div>
-        <label className="mt-4 block"><span className="mb-1.5 block font-mono text-xs text-slate-500">subject</span><input value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} className={cls} placeholder="Alternance, mission, architecture…" /></label>
-        <label className="mt-4 block"><span className="mb-1.5 block font-mono text-xs text-slate-500">message *</span><textarea rows={5} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className={cls} placeholder="Décrivez votre besoin…" /></label>
-        {status === 'error' && <p className="mt-3 font-mono text-sm text-red-400">Erreur d&apos;envoi. Écrivez à {email}.</p>}
-        <button onClick={send} disabled={status === 'loading'}
-          className="mt-5 inline-flex items-center gap-2 rounded-md bg-emerald-500 px-5 py-2.5 font-mono text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50">
-          {status === 'loading' ? 'envoi…' : <>./send <ArrowRight size={15} /></>}
-        </button>
+    <div className="rounded-2xl bg-white p-6 shadow-sm md:p-8">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Nom *</span><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className={cls} placeholder="Votre nom" /></label>
+        <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Email *</span><input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={cls} placeholder="vous@entreprise.com" /></label>
       </div>
+      <label className="mt-4 block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Objet</span><input value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} className={cls} placeholder="Offre d'alternance, entretien…" /></label>
+      <label className="mt-4 block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Message *</span><textarea rows={5} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className={cls} placeholder="Votre message" /></label>
+      {status === 'error' && <p className="mt-3 text-sm text-red-600">L&apos;envoi n&apos;a pas fonctionné. Vous pouvez m&apos;écrire directement à {email}.</p>}
+      <button onClick={send} disabled={status === 'loading'}
+        className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-50">
+        {status === 'loading' ? 'Envoi…' : <>Envoyer le message <ArrowRight size={16} /></>}
+      </button>
     </div>
   );
 }
 
 /* ---------- Page ---------- */
 export default function PageClient({ data }: { data: PageData }) {
-  const { profile, experiences, projects, skills, certifications } = data;
+  const { profile, experiences, projects, certifications } = data;
   const name = profile.name || 'Anas Oufkir';
   const title = profile.title || 'Ingénieur DevOps & Cloud AWS';
   const github = profile.github || GITHUB_URL;
   const email = profile.email || 'anasoufkir94@gmail.com';
 
-  const isFeatured = (p: Project) => !!(p.slug && projectOps[p.slug]?.featured);
+  const isFeatured = (p: Project) => !!(p.slug && projectPitch[p.slug]?.featured);
   const featured = projects.filter(isFeatured);
   const others = projects.filter(p => !isFeatured(p));
 
   return (
-    <main id="top" className="min-h-screen overflow-x-hidden bg-[#070b12] text-slate-200 selection:bg-emerald-500/30">
-      <Header />
+    <main id="top" className="min-h-screen overflow-x-hidden bg-white text-slate-900">
+      <Header name={name} title={title} />
 
       {/* HERO */}
-      <section className="relative overflow-hidden pt-28 md:pt-32">
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(#94a3b8_1px,transparent_1px),linear-gradient(90deg,#94a3b8_1px,transparent_1px)] [background-size:40px_40px]" />
-        <div aria-hidden className="pointer-events-none absolute -top-40 right-0 h-[500px] w-[700px] rounded-full bg-emerald-500/10 blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 pb-16 lg:grid-cols-[1fr_1.05fr] lg:items-center [&>*]:min-w-0">
+      <section className="bg-gradient-to-b from-blue-50/70 to-white pt-24 md:pt-28">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 pb-16 pt-8 lg:grid-cols-[1.3fr_1fr] lg:items-center [&>*]:min-w-0">
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> status: {availability.short.toLowerCase()}
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1.5 text-sm font-medium text-emerald-700 ring-1 ring-emerald-200">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" /> {availability.short}
             </div>
-            <div className="flex items-center gap-4">
-              <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-700">
-                <Image unoptimized priority src="/photo.jpg" alt={name} fill className="object-cover object-top" />
-              </span>
-              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl">{name}</h1>
-            </div>
-            <p className="mt-4 font-mono text-lg text-emerald-400 md:text-xl">{title}</p>
-            <p className="mt-5 max-w-xl text-base leading-7 text-slate-400">
-              J&apos;automatise, je sécurise et je supervise des infrastructures cloud de production : AWS haute disponibilité, Infrastructure as Code, pipelines GitLab CI/CD, Kubernetes et monitoring Prometheus / Grafana / Loki.
+            <h1 className="text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">{name}</h1>
+            <p className="mt-3 text-xl font-semibold text-blue-700 md:text-2xl">{title}</p>
+            <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
+              J&apos;aide les entreprises à garder leurs applications <strong className="font-semibold text-slate-800">disponibles, sécurisées et faciles à faire évoluer</strong>. Certifié AWS, 2 ans d&apos;expérience auprès de plus de 16 entreprises françaises.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#projets" className="inline-flex items-center gap-2 rounded-md bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400">
-                Voir les projets <ArrowRight size={16} />
+              <a href="/Anas_Oufkir_CV.pdf" download className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-3.5 text-[15px] font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                <Download size={18} /> Télécharger mon CV
               </a>
-              <a href={github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-900 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-slate-500">
-                <GithubIcon /> GitHub
+              <a href="#contact" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-[15px] font-semibold text-slate-800 transition hover:border-slate-400">
+                <Mail size={18} /> Me contacter
               </a>
-              {profile.linkedin && (
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-900 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-slate-500">
-                  <LinkedinIcon /> LinkedIn
-                </a>
-              )}
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-500">
+              {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-blue-700"><LinkedinIcon /> LinkedIn</a>}
+              <a href={github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-slate-900"><GithubIcon /> GitHub</a>
+              <span className="inline-flex items-center gap-1.5"><MapPin size={16} /> {profile.location || 'Paris'}</span>
             </div>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }}>
-            <HeroTerminal name={name} title={title} location={profile.location} certs={certifications.map(c => c.name)} />
+
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }}
+            className="mx-auto w-full max-w-sm">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-slate-100 shadow-xl ring-1 ring-slate-200">
+              <Image unoptimized priority src="/photo.jpg" alt={`Photo de ${name}`} fill className="object-cover object-top" />
+            </div>
+            <div className="-mt-10 relative mx-4 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-slate-200">
+              <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900"><CalendarCheck size={17} className="text-emerald-600" /> Disponibilité</div>
+              <ul className="space-y-1.5 text-sm text-slate-600">
+                {availability.facts.map(f => <li key={f} className="flex gap-2"><CheckCircle size={15} className="mt-0.5 shrink-0 text-emerald-500" />{f}</li>)}
+              </ul>
+            </div>
           </motion.div>
         </div>
 
-        <div className="relative mx-auto grid max-w-6xl grid-cols-2 gap-3 px-6 pb-20 md:grid-cols-4">
-          {metrics.map(m => (
-            <div key={m.label} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
-              <div className="font-mono text-2xl font-bold text-white">{m.value}</div>
-              <div className="mt-1 text-sm text-slate-300">{m.label}</div>
-              <div className="mt-0.5 font-mono text-[11px] text-slate-500">{m.sub}</div>
-            </div>
+        <div className="mx-auto max-w-6xl px-6 pb-16">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {keyFigures.map(k => (
+              <div key={k.value} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="text-3xl font-bold text-blue-700">{k.value}</div>
+                <div className="mt-1.5 text-sm leading-6 text-slate-600">{k.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PROFIL / VALEUR */}
+      <section id="profil" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-20">
+        <SectionTitle kicker="Mon métier en quelques mots" title="Ce que j'apporte à une entreprise"
+          intro="L'ingénieur DevOps & Cloud fait le lien entre les développeurs et l'infrastructure : il s'assure que les applications sont livrées vite, fonctionnent sans interruption et restent sécurisées." />
+        <div className="grid gap-5 md:grid-cols-2">
+          {values.map((v, i) => (
+            <motion.div key={v.title} {...fadeUp} transition={{ delay: (i % 2) * 0.06, duration: 0.45 }}
+              className="flex gap-5 rounded-2xl border border-slate-200 p-6">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><v.icon size={24} /></span>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">{v.title}</h3>
+                <p className="mt-1.5 text-[15px] leading-7 text-slate-600">{v.text}</p>
+              </div>
+            </motion.div>
           ))}
         </div>
       </section>
 
-      {/* PIPELINE */}
-      <section id="pipeline" className="scroll-mt-20 border-y border-slate-800/80 bg-slate-950/60">
-        <div className="mx-auto max-w-6xl px-6 py-24">
-          <SectionTitle cmd="gitlab-ci --show-pipeline" title="Mon pipeline DevOps"
-            intro="De la ligne de code à l'alerte en production : les outils que j'utilise à chaque étape." />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {pipeline.map((s, i) => (
-              <motion.div key={s.stage} {...fadeUp} transition={{ delay: (i % 4) * 0.06, duration: 0.4 }}
-                className="relative rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400"><s.icon size={18} /></span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400"><CheckCircle size={12} /> passed</span>
-                </div>
-                <div className="font-mono text-sm font-semibold text-white"><span className="text-slate-500">{String(i + 1).padStart(2, '0')}</span> {s.stage}</div>
-                <div className="mt-3 flex flex-wrap gap-1.5">{s.tools.map(t => <Tag key={t} label={t} />)}</div>
-              </motion.div>
-            ))}
+      {/* EXPÉRIENCE */}
+      <section id="experience" className="scroll-mt-20 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <SectionTitle kicker="Parcours" title="Expérience professionnelle" />
+          <div className="space-y-5">
+            {experiences.map((e, i) => <ExperienceCard key={e.id ?? i} exp={e} index={i} />)}
           </div>
-          {skills.length > 0 && (
-            <div className="mt-10 overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
-              <WindowBar title="skills.yaml" />
-              <div className="grid gap-x-8 gap-y-4 p-6 font-mono text-[13px] md:grid-cols-2">
-                {skills.map((b, i) => (
-                  <div key={b.id ?? i}>
-                    <span className="text-violet-300">{b.category.toLowerCase()}</span><span className="text-slate-500">:</span>
-                    <div className="pl-4 text-slate-400">[{(b.items || []).join(', ')}]</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </section>
 
       {/* PROJETS */}
-      <section id="projets" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-24">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionTitle cmd="ls ~/projets --sort=infra" title="Projets"
-            intro="Sécurité des serveurs, observabilité, plateformes conteneurisées : chaque projet renvoie vers son code sur GitHub." />
+      <section id="projets" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-20">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <SectionTitle kicker="Réalisations personnelles" title="Projets"
+            intro="Des projets menés de A à Z en dehors du travail. Le code de chacun est consultable sur GitHub." />
           <a href={github} target="_blank" rel="noopener noreferrer"
-            className="mb-12 inline-flex shrink-0 items-center gap-2 self-start rounded-md border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-emerald-500 hover:text-emerald-300 md:self-auto">
-            <GithubIcon /> Tous mes dépôts <ArrowUpRight size={14} />
+            className="mb-12 inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-slate-900 md:self-auto">
+            <GithubIcon /> Tous mes projets sur GitHub <ArrowUpRight size={15} />
           </a>
         </div>
         {featured.length > 0 && (
@@ -503,103 +412,94 @@ export default function PageClient({ data }: { data: PageData }) {
           </div>
         )}
         {others.length > 0 && (
-          <>
-            {featured.length > 0 && <div className="mb-4 mt-12 font-mono text-sm text-slate-500"># autres projets</div>}
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {others.map((p, i) => <ProjectCard key={p.id ?? p.slug ?? i} project={p} index={i} featured={false} />)}
-            </div>
-          </>
+          <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ${featured.length ? 'mt-5' : ''}`}>
+            {others.map((p, i) => <ProjectCard key={p.id ?? p.slug ?? i} project={p} index={i} featured={false} />)}
+          </div>
         )}
       </section>
 
-      {/* ARCHITECTURE */}
-      <section id="architecture" className="scroll-mt-20 border-y border-slate-800/80 bg-slate-950/60">
-        <div className="mx-auto max-w-6xl px-6 py-24">
-          <SectionTitle cmd="docker compose ps" title="Ce site, côté infra"
-            intro="Ce portfolio est lui-même un projet DevOps : conteneurisé, derrière un reverse proxy, déployé en une commande sur mon VPS." />
-          <Architecture />
-        </div>
-      </section>
-
-      {/* EXPÉRIENCE */}
-      <section id="experience" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-24">
-        <SectionTitle cmd="git log --career" title="Expérience" />
-        <div className="relative space-y-10 before:absolute before:bottom-0 before:left-[10px] before:top-2 before:w-px before:bg-slate-800">
-          {experiences.map((e, i) => <ExperienceItem key={e.id ?? i} exp={e} index={i} />)}
-        </div>
-      </section>
-
-      {/* CERTIFICATIONS & FORMATION */}
-      <section id="formation" className="scroll-mt-20 border-y border-slate-800/80 bg-slate-950/60">
-        <div className="mx-auto max-w-6xl px-6 py-24">
-          <SectionTitle cmd="cat /etc/certifications" title="Certifications & formation" />
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div className="space-y-3">
-              <div className="mb-2 flex items-center gap-2 font-mono text-sm text-slate-400"><Award size={16} className="text-amber-400" /> certifications</div>
-              {certifications.map((c, i) => (
-                <div key={c.id ?? i} className="flex items-center gap-4 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
-                  <Award size={22} className="shrink-0 text-amber-400" />
-                  <div>
-                    <div className="font-semibold text-white">{c.name}</div>
-                    <div className="font-mono text-xs text-slate-500">{c.issuer}</div>
-                  </div>
-                </div>
-              ))}
-              <div className="!mt-8 mb-2 flex items-center gap-2 font-mono text-sm text-slate-400"><Globe size={16} className="text-cyan-400" /> langues</div>
-              <div className="flex flex-wrap gap-2">
-                {languages.map(l => (
-                  <span key={l.name} className="rounded-md border border-slate-800 bg-slate-900/60 px-3 py-1.5 font-mono text-xs">
-                    <span className="text-slate-200">{l.name}</span> <span className="text-slate-500">· {l.level}</span>
-                  </span>
-                ))}
+      {/* COMPÉTENCES */}
+      <section id="competences" className="scroll-mt-20 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <SectionTitle kicker="Compétences" title="Savoir-faire et savoir-être" />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {skillGroups.map(g => (
+              <div key={g.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                <h3 className="mb-3 font-bold text-slate-900">{g.title}</h3>
+                <div className="flex flex-wrap gap-1.5">{g.items.map(s => <Chip key={s} label={s} />)}</div>
               </div>
-            </div>
-            <div className="space-y-3">
-              <div className="mb-2 flex items-center gap-2 font-mono text-sm text-slate-400"><GraduationCap size={16} className="text-emerald-400" /> diplômes</div>
-              {education.map(e => (
-                <div key={e.degree} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-                  <div className="font-mono text-xs text-slate-500">{e.period}</div>
-                  <div className="mt-1 font-semibold text-white">{e.degree}</div>
-                  <div className="text-sm text-slate-400">{e.school}</div>
-                  <div className="mt-1 text-xs text-slate-500">{e.field}</div>
+            ))}
+          </div>
+          <div className="mt-5 grid gap-5 md:grid-cols-3">
+            {softSkills.map(s => (
+              <div key={s.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                <div className="mb-2 flex items-center gap-2 font-bold text-slate-900"><s.icon size={18} className="text-blue-700" />{s.title}</div>
+                <p className="text-[15px] leading-7 text-slate-600">{s.text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+            <span className="mr-2 flex items-center gap-2 font-bold text-slate-900"><Globe size={18} className="text-blue-700" /> Langues</span>
+            {languages.map(l => <span key={l.name} className="text-[15px] text-slate-700"><strong className="font-semibold">{l.name}</strong> <span className="text-slate-500">({l.level.toLowerCase()})</span></span>)}
+          </div>
+        </div>
+      </section>
+
+      {/* FORMATION */}
+      <section id="formation" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-20">
+        <SectionTitle kicker="Formation" title="Diplômes et certifications" />
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div className="space-y-4">
+            {education.map(e => (
+              <div key={e.degree} className="flex gap-4 rounded-2xl border border-slate-200 p-5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><GraduationCap size={20} /></span>
+                <div>
+                  <div className="text-sm text-slate-500">{e.period}</div>
+                  <div className="font-bold text-slate-900">{e.degree}</div>
+                  <div className="text-[15px] text-slate-700">{e.school}</div>
+                  <div className="mt-1 text-sm text-slate-500">{e.field}</div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-4">
+            {certifications.map((c, i) => (
+              <div key={c.id ?? i} className="flex gap-4 rounded-2xl border border-amber-200 bg-amber-50/50 p-5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"><Award size={20} /></span>
+                <div>
+                  <div className="font-bold text-slate-900">{c.name}</div>
+                  <div className="text-sm text-slate-600">{c.issuer}</div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-24">
-        <SectionTitle cmd="ssh anas@oufkir" title="Travaillons ensemble" intro={availability.long} />
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.5fr] [&>*]:min-w-0">
-          <div className="space-y-3">
-            {[
-              { href: `mailto:${email}`, icon: <Mail size={16} />, label: email, ext: false },
-              { href: github, icon: <GithubIcon />, label: shortUrl(github), ext: true },
-              ...(profile.linkedin ? [{ href: profile.linkedin, icon: <LinkedinIcon />, label: shortUrl(profile.linkedin), ext: true }] : []),
-              ...(profile.website ? [{ href: profile.website, icon: <Globe size={16} />, label: shortUrl(profile.website), ext: true }] : []),
-            ].map(l => (
-              <a key={l.href} href={l.href} {...(l.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/60 px-4 py-3 font-mono text-sm text-slate-300 transition hover:border-emerald-500/60 hover:text-emerald-300">
-                <span className="text-slate-500">{l.icon}</span>{l.label}
-              </a>
-            ))}
-            <div className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/60 px-4 py-3 font-mono text-sm text-slate-400">
-              <MapPin size={16} className="text-slate-500" /> {profile.location || 'Paris'} · autorisé à travailler en France
+      <section id="contact" className="scroll-mt-20 bg-blue-700">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-20 lg:grid-cols-[1fr_1.3fr] [&>*]:min-w-0">
+          <div className="text-white">
+            <div className="mb-3 text-sm font-semibold text-blue-200">Contact</div>
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Échangeons sur votre besoin</h2>
+            <p className="mt-4 text-lg leading-8 text-blue-100">{availability.long}</p>
+            <div className="mt-8 space-y-3">
+              <a href={`mailto:${email}`} className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3.5 text-[15px] font-medium transition hover:bg-white/20"><Mail size={18} /> {email}</a>
+              {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3.5 text-[15px] font-medium transition hover:bg-white/20"><LinkedinIcon size={18} /> {shortUrl(profile.linkedin)}</a>}
+              <a href="/Anas_Oufkir_CV.pdf" download className="flex items-center gap-3 rounded-xl bg-white px-4 py-3.5 text-[15px] font-semibold text-blue-800 transition hover:bg-blue-50"><Download size={18} /> Télécharger mon CV (PDF)</a>
             </div>
           </div>
           <ContactForm email={email} />
         </div>
       </section>
 
-      <footer className="border-t border-slate-800 px-6 py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 font-mono text-xs text-slate-500 sm:flex-row">
-          <span>© {new Date().getFullYear()} {name} · déployé avec Docker Compose derrière Nginx</span>
+      <footer className="border-t border-slate-200 px-6 py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-slate-500 sm:flex-row">
+          <span>© {new Date().getFullYear()} {name} · {title} · Paris</span>
           <div className="flex items-center gap-4">
-            <a href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-white"><GithubIcon size={18} /></a>
-            {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-white"><LinkedinIcon size={18} /></a>}
-            <a href={`mailto:${email}`} aria-label="Email" className="hover:text-white"><Mail size={18} /></a>
+            {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-blue-700"><LinkedinIcon size={18} /></a>}
+            <a href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-slate-900"><GithubIcon size={18} /></a>
+            <a href={`mailto:${email}`} aria-label="Email" className="hover:text-slate-900"><Mail size={18} /></a>
           </div>
         </div>
       </footer>
