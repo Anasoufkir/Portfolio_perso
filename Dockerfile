@@ -30,9 +30,11 @@ RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+# Photo et CV par défaut (remplaçables depuis l'admin)
+COPY --from=builder --chown=nextjs:nodejs /app/assets ./assets
 
-# Dossier des captures uploadées depuis l'admin (monté en volume)
-RUN mkdir -p public/uploads/projects && chown -R nextjs:nodejs public/uploads
+# Dossiers écrits depuis l'admin (montés en volumes) : captures de projets, photo et CV
+RUN mkdir -p public/uploads/projects data/media && chown -R nextjs:nodejs public/uploads data
 
 USER nextjs
 EXPOSE 3000

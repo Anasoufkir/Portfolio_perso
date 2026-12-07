@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Save, LogOut, Plus, Trash2, CheckCircle, User, Briefcase, Code, FolderOpen, Award } from 'lucide-react';
+import Image from 'next/image';
+import { Save, LogOut, Plus, Trash2, CheckCircle, User, Briefcase, Code, FolderOpen, Award, FileText, Upload } from 'lucide-react';
 
 interface Profile {
   name: string; title: string; description: string; email: string;
@@ -60,6 +61,9 @@ export default function Dashboard() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [mediaVersion, setMediaVersion] = useState(() => Date.now());
+  const [mediaBusy, setMediaBusy] = useState<'photo' | 'cv' | null>(null);
+  const [mediaMsg, setMediaMsg] = useState('');
   const router = useRouter();
 
   useEffect(() => {
@@ -106,8 +110,27 @@ export default function Dashboard() {
     } catch { alert('Erreur réseau lors de l\'upload'); }
   };
 
+  const uploadMedia = async (kind: 'photo' | 'cv', file: File) => {
+    const fd = new FormData();
+    fd.append('kind', kind);
+    fd.append('file', file);
+    setMediaBusy(kind); setMediaMsg('');
+    try {
+      const res = await fetch('/api/admin/media', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        setMediaVersion(Date.now());
+        setMediaMsg(kind === 'photo' ? 'Photo mise à jour sur le site.' : 'CV mis à jour sur le site.');
+      } else {
+        alert(data.error || "Erreur lors de l'upload");
+      }
+    } catch { alert('Erreur réseau lors de l\'upload'); }
+    finally { setMediaBusy(null); }
+  };
+
   const tabs = [
     { id:'hero', label:'Profil', icon:<User size={15}/> },
+    { id:'media', label:'Photo & CV', icon:<FileText size={15}/> },
     { id:'experience', label:'Expériences', icon:<Briefcase size={15}/> },
     { id:'projects', label:'Projets', icon:<FolderOpen size={15}/> },
     { id:'skills', label:'Compétences', icon:<Code size={15}/> },
@@ -185,6 +208,45 @@ export default function Dashboard() {
             </div>
             <div className="mt-5">
               <Txt label="Description / Bio" value={profile.description} onChange={v=>setProfile(p=>({...p,description:v}))} rows={5} />
+            </div>
+          </Card>
+        )}
+
+        {/* PHOTO & CV */}
+        {tab === 'media' && (
+          <Card icon={<FileText size={18}/>} title="Photo de profil et CV">
+            <p className="mb-5 text-sm text-slate-500">Le fichier remplace immédiatement celui du site, sans redémarrage ni sauvegarde.</p>
+            {mediaMsg && (
+              <div className="mb-5 flex items-center gap-1.5 rounded-xl bg-green-50 border border-green-200 px-3 py-2 text-xs font-semibold text-green-700">
+                <CheckCircle size={13}/> {mediaMsg}
+              </div>
+            )}
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 p-5">
+                <div className="mb-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Photo (JPEG, 5 Mo max)</div>
+                <div className="relative mb-4 h-48 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                  <Image src={`/photo.jpg?v=${mediaVersion}`} alt="Photo actuelle" fill unoptimized className="object-cover object-top" />
+                </div>
+                <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 ${mediaBusy ? 'opacity-50 pointer-events-none' : ''}`}>
+                  <Upload size={14}/> {mediaBusy === 'photo' ? 'Envoi...' : 'Remplacer la photo'}
+                  <input type="file" accept="image/jpeg" className="hidden"
+                    onChange={e => { const f = e.target.files?.[0]; if (f) uploadMedia('photo', f); e.target.value=''; }} />
+                </label>
+              </div>
+              <div className="rounded-2xl border border-slate-200 p-5">
+                <div className="mb-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">CV (PDF, 10 Mo max)</div>
+                <a href={`/Anas_Oufkir_CV.pdf?v=${mediaVersion}`} target="_blank" rel="noreferrer"
+                  className="mb-4 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                  <FileText size={14}/> Voir le CV actuel
+                </a>
+                <div>
+                  <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 ${mediaBusy ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <Upload size={14}/> {mediaBusy === 'cv' ? 'Envoi...' : 'Remplacer le CV'}
+                    <input type="file" accept="application/pdf" className="hidden"
+                      onChange={e => { const f = e.target.files?.[0]; if (f) uploadMedia('cv', f); e.target.value=''; }} />
+                  </label>
+                </div>
+              </div>
             </div>
           </Card>
         )}

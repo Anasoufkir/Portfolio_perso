@@ -16,6 +16,8 @@ services:
     volumes:
       # Captures d'écran uploadées depuis l'admin (persistées hors de l'image)
       - uploads:/app/public/uploads
+      # Photo et CV remplacés depuis l'admin (survivent aux rebuilds)
+      - media:/app/data/media
     depends_on:
       db:
         condition: service_healthy
@@ -42,3 +44,4 @@ services:
 volumes:
   pgdata:
   uploads:
+  media:

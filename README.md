@@ -96,6 +96,14 @@ Chaque projet affiché sur `/` peut avoir une fiche de démo :
 
 ---
 
+## Photo de profil et CV
+
+La photo et le CV par défaut sont versionnés dans `assets/`. Ils sont remplaçables depuis l'onglet **Photo & CV** du panel admin (photo JPEG 5 Mo max, CV PDF 10 Mo max) : le nouveau fichier est enregistré dans `data/media/` (volume `media` avec Docker) et servi immédiatement sur `/photo.jpg` et `/Anas_Oufkir_CV.pdf`, sans redémarrage. Il reste en place après un rebuild ou un `git pull`.
+
+> Sans Docker, supprimer d'éventuels anciens `public/photo.jpg` et `public/Anas_Oufkir_CV.pdf` : un fichier dans `public/` est prioritaire et masquerait la version de l'admin.
+
+---
+
 ## Sécurité
 
 Plusieurs couches de sécurité ont été mises en place :
@@ -191,9 +199,10 @@ portfolio/
 │           ├── data/route.ts        # CRUD données portfolio
 │           └── upload/route.ts      # Upload des captures d'écran projet
 ├── public/
-│   ├── photo.jpg                    # Photo de profil
-│   ├── Anas_Oufkir_CV.pdf          # CV téléchargeable
 │   └── uploads/projects/            # Captures d'écran uploadées (non versionné)
+├── assets/
+│   ├── photo.jpg                    # Photo de profil par défaut
+│   └── Anas_Oufkir_CV.pdf           # CV par défaut
 ├── migrations/
 │   └── 002_add_project_demo_fields.sql  # Champs démo de la table projects
 ├── proxy.ts                         # Middleware protection routes admin
@@ -215,7 +224,6 @@ Le projet peut tourner entièrement dans Docker : un conteneur pour Next.js (ima
 ### Prérequis
 
 - Docker Engine et le plugin Docker Compose sur le serveur (`docker compose version` doit répondre).
-- Les fichiers non versionnés `public/photo.jpg` et `public/Anas_Oufkir_CV.pdf` copiés dans `public/` **avant** le build (ils sont intégrés à l'image).
 
 ### Lancer le service
 
@@ -278,7 +286,7 @@ docker compose exec db pg_dump -U portfolio portfolio_db > backup.sql   # sauveg
 docker compose down                         # arrêt (les données sont conservées)
 ```
 
-Les données vivent dans deux volumes Docker : `pgdata` (base) et `uploads` (captures d'écran). `docker compose down -v` les supprime définitivement.
+Les données vivent dans trois volumes Docker : `pgdata` (base), `uploads` (captures d'écran) et `media` (photo et CV remplacés depuis l'admin). `docker compose down -v` les supprime définitivement.
 
 > Une image uploadée depuis l'admin n'est servie qu'après `docker compose restart app` : Next.js ne relit le dossier `public/` qu'au démarrage.
 
