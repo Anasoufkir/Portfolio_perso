@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { Pool } from 'pg';
 import { SESSION_COOKIE, isValidSessionToken } from '../../../_lib/auth';
+import { ensureContent } from '../../../_lib/content';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
@@ -25,6 +26,9 @@ export async function GET() {
   if (!(await isAuthenticated())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+
+  // Base neuve : crée le schéma et le contenu par défaut avant de l'afficher dans l'admin.
+  await ensureContent().catch(err => console.error('Initialisation du contenu impossible :', err));
 
   const client = await pool.connect();
   try {

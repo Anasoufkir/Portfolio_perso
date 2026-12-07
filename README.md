@@ -84,13 +84,17 @@ admin_users        -- Utilisateurs admin avec mot de passe hashé (bcrypt)
 
 Les colonnes de démo (`slug`, `long_description`, `repo_url`, `demo_url`, `images`) sont ajoutées via `migrations/002_add_project_demo_fields.sql` — voir [Installation locale](#installation-locale).
 
+### Contenu par défaut sur une base neuve
+
+Au premier affichage, l'application crée les tables manquantes et remplit les sections vides avec le contenu de `app/_lib/default-content.ts` (profil, expériences, projets GitHub, compétences, certifications). Ce remplissage n'a lieu qu'une fois (marqueur `default_content_seeded` dans la table `portfolio_meta`) : tout ce qui est modifié ou supprimé ensuite depuis l'admin est conservé. Si la base est injoignable, le site affiche ce même contenu par défaut au lieu d'une page vide.
+
 ---
 
 ## Démos de projets
 
 Chaque projet affiché sur `/` peut avoir une fiche de démo :
 
-- **Aperçu rapide** — un clic sur une carte projet ouvre une modale (description, stack, lien repo GitHub, lien démo live si disponible).
+- **Carte projet** — description, stack, bouton « Code source » vers le dépôt GitHub, lien démo live si disponible et lien « Détails ».
 - **Page dédiée** — `/projets/[slug]` présente le projet en détail : description longue, captures d'écran, stack complète, liens repo/démo. Le `slug` est généré automatiquement depuis le titre (éditable dans l'admin).
 - **Captures d'écran** — uploadées depuis le panel admin, stockées sur le VPS dans `public/uploads/projects/` (non versionné) et servies statiquement par Next.js.
 
