@@ -96,12 +96,20 @@ Chaque projet affiché sur `/` peut avoir une fiche de démo :
 
 ---
 
+## Photo de profil et CV
+
+La photo et le CV par défaut sont versionnés dans `assets/`. Ils sont remplaçables depuis l'onglet **Photo & CV** du panel admin (photo JPEG 5 Mo max, CV PDF 10 Mo max) : le nouveau fichier est enregistré dans `data/media/` (volume `media` avec Docker) et servi immédiatement sur `/photo.jpg` et `/Anas_Oufkir_CV.pdf`, sans redémarrage. Il reste en place après un rebuild ou un `git pull`.
+
+> Sans Docker, supprimer d'éventuels anciens `public/photo.jpg` et `public/Anas_Oufkir_CV.pdf` : un fichier dans `public/` est prioritaire et masquerait la version de l'admin.
+
+---
+
 ## Sécurité
 
 Plusieurs couches de sécurité ont été mises en place :
 
-- **Authentification** — cookie `httpOnly`, `secure`, `sameSite=lax` avec expiration 7 jours
-- **Protection des routes** — middleware Next.js (proxy.ts) qui vérifie le cookie sur `/admin/dashboard`
+- **Authentification** — session signée HMAC-SHA256 (`SESSION_SECRET`) dans un cookie `httpOnly`, `secure`, `sameSite=lax`, expiration 7 jours ; un cookie forgé ou expiré est refusé. Sans `ADMIN_PASSWORD` configuré, la connexion est désactivée
+- **Protection des routes** — `proxy.ts` sur `/admin/dashboard` et chaque route `/api/admin/*` vérifient la signature de la session
 - **Mots de passe** — hashés avec bcryptjs, cost factor 12
 - **Nginx** — headers de sécurité complets, rate limiting, server_tokens off
 - **Fail2ban** — bannissement automatique après tentatives répétées
@@ -157,6 +165,7 @@ npm run dev
 # Admin
 ADMIN_USERNAME=
 ADMIN_PASSWORD=
+SESSION_SECRET=   # openssl rand -hex 32
 
 # Base de données
 DATABASE_URL=postgresql://user:password@localhost:5432/database
@@ -191,9 +200,10 @@ portfolio/
 │           ├── data/route.ts        # CRUD données portfolio
 │           └── upload/route.ts      # Upload des captures d'écran projet
 ├── public/
-│   ├── photo.jpg                    # Photo de profil
-│   ├── Anas_Oufkir_CV.pdf          # CV téléchargeable
 │   └── uploads/projects/            # Captures d'écran uploadées (non versionné)
+├── assets/
+│   ├── photo.jpg                    # Photo de profil par défaut
+│   └── Anas_Oufkir_CV.pdf           # CV par défaut
 ├── migrations/
 │   └── 002_add_project_demo_fields.sql  # Champs démo de la table projects
 ├── proxy.ts                         # Middleware protection routes admin
@@ -215,7 +225,6 @@ Le projet peut tourner entièrement dans Docker : un conteneur pour Next.js (ima
 ### Prérequis
 
 - Docker Engine et le plugin Docker Compose sur le serveur (`docker compose version` doit répondre).
-- Les fichiers non versionnés `public/photo.jpg` et `public/Anas_Oufkir_CV.pdf` copiés dans `public/` **avant** le build (ils sont intégrés à l'image).
 
 ### Lancer le service
 
@@ -241,7 +250,8 @@ Au premier démarrage, la base est créée automatiquement avec le schéma (`doc
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | — | Identifiants du panel admin |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | — | Identifiants du panel admin (connexion désactivée sans mot de passe) |
+| `SESSION_SECRET` | dérivé du mot de passe | Secret de signature des sessions admin, à générer avec `openssl rand -hex 32` |
 | `POSTGRES_PASSWORD` | **obligatoire** | Mot de passe de la base |
 | `POSTGRES_USER` / `POSTGRES_DB` | `portfolio` / `portfolio_db` | Utilisateur et nom de la base |
 | `APP_PORT` | `3001` | Port publié sur le serveur |
@@ -278,7 +288,7 @@ docker compose exec db pg_dump -U portfolio portfolio_db > backup.sql   # sauveg
 docker compose down                         # arrêt (les données sont conservées)
 ```
 
-Les données vivent dans deux volumes Docker : `pgdata` (base) et `uploads` (captures d'écran). `docker compose down -v` les supprime définitivement.
+Les données vivent dans trois volumes Docker : `pgdata` (base), `uploads` (captures d'écran) et `media` (photo et CV remplacés depuis l'admin). `docker compose down -v` les supprime définitivement.
 
 > Une image uploadée depuis l'admin n'est servie qu'après `docker compose restart app` : Next.js ne relit le dossier `public/` qu'au démarrage.
 

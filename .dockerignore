@@ -30,3 +30,7 @@ data
 
 # Captures uploadées : servies via le volume, pas copiées dans l'image
 public/uploads
+
+# Anciennes copies non versionnées : elles masqueraient les routes /photo.jpg et /Anas_Oufkir_CV.pdf
+public/photo.jpg
+public/Anas_Oufkir_CV.pdf

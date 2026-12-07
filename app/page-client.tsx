@@ -204,7 +204,7 @@ export default function PageClient({ data }: { data: PageData }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="relative h-9 w-9 overflow-hidden rounded-xl border border-slate-200 shadow-sm">
-              <Image src="/photo.jpg" alt={profile.name || 'Anas Oufkir'} fill className="object-cover" />
+              <Image unoptimized src="/photo.jpg" alt={profile.name || 'Anas Oufkir'} fill className="object-cover" />
             </div>
             <div>
               <div className="text-sm font-bold text-slate-900">{profile.name}</div>
@@ -252,7 +252,7 @@ export default function PageClient({ data }: { data: PageData }) {
             <motion.div initial={{opacity:0,scale:0.95}} animate={{opacity:1,scale:1}} transition={{delay:0.2,duration:0.6}}
               className="hidden lg:flex flex-col items-center gap-4">
               <div className="relative h-64 w-64 overflow-hidden rounded-3xl border-4 border-white shadow-xl ring-1 ring-slate-200">
-                <Image src="/photo.jpg" alt={profile.name||'Anas Oufkir'} fill className="object-cover object-top" />
+                <Image unoptimized src="/photo.jpg" alt={profile.name||'Anas Oufkir'} fill className="object-cover object-top" />
               </div>
               <div className="w-72 rounded-2xl border border-slate-200 bg-white p-5 shadow-lg">
                 <div className="flex items-center justify-between mb-4">

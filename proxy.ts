@@ -1,13 +1,13 @@
-// middleware.ts (à la racine du projet)
+// proxy.ts (à la racine du projet) — protège le panel admin
 import { NextRequest, NextResponse } from 'next/server';
+import { SESSION_COOKIE, isValidSessionToken } from './app/_lib/auth';
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Protéger uniquement /admin/dashboard
   if (pathname.startsWith('/admin/dashboard')) {
-    const session = req.cookies.get('admin_session');
-    if (!session || session.value !== 'authenticated') {
+    if (!isValidSessionToken(req.cookies.get(SESSION_COOKIE)?.value)) {
       return NextResponse.redirect(new URL('/admin', req.url));
     }
   }
