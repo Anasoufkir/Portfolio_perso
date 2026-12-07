@@ -1,0 +1,32 @@
+# Dépendances et builds locaux (reconstruits dans l'image)
+node_modules
+.next
+out
+
+# Secrets : jamais dans l'image, passés au runtime via .env
+.env
+.env.*
+!.env.example
+
+# Git, éditeurs, logs
+.git
+.gitignore
+.vscode
+.idea
+*.log
+.DS_Store
+
+# Fichiers de déploiement inutiles dans l'image
+Dockerfile
+docker-compose*.yml
+.dockerignore
+docker
+systemd
+nginx
+README.md
+AGENTS.md
+CLAUDE.md
+data
+
+# Captures uploadées : servies via le volume, pas copiées dans l'image
+public/uploads

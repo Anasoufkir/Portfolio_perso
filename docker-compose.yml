@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    image: portfolio:latest
+    container_name: portfolio-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-portfolio}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}@db:5432/${POSTGRES_DB:-portfolio_db}
+    ports:
+      # Par défaut, écoute uniquement en local : Nginx sur l'hôte fait le reverse proxy.
+      # Mettre APP_BIND=0.0.0.0 dans .env pour exposer le port directement.
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3001}:3000"
+    volumes:
+      # Captures d'écran uploadées depuis l'admin (persistées hors de l'image)
+      - uploads:/app/public/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: portfolio-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-portfolio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-portfolio_db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Exécutés une seule fois, à la création de la base (ordre alphabétique)
+      - ./docker/db-init/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./migrations/002_add_project_demo_fields.sql:/docker-entrypoint-initdb.d/002_add_project_demo_fields.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  uploads:
