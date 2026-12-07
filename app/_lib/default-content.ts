@@ -89,10 +89,10 @@ const repo = (name: string) => `${GITHUB_URL}/${name}`;
 
 export const defaultProjects: Project[] = [
   {
-    id: 1, slug: 'check-sec', title: 'check_sec', category: 'DevSecOps',
+    id: 1, slug: 'check-sec', title: 'ServerGuard', category: 'DevSecOps',
     description: "Audit de sécurité sans agent pour serveurs Linux de production : SSH en lecture seule, CVE priorisées par le risque réel (CISA KEV, EPSS, exposition), détection de compromission et cartographie du périmètre.",
     long_description:
-      "check_sec répond, pour chaque serveur et avec des preuves datées, à trois questions : le serveur est-il exposé à une faille connue, les correctifs installés sont-ils réellement actifs, et a-t-il été modifié ou compromis ?\n\n" +
+      "ServerGuard répond, pour chaque serveur et avec des preuves datées, à trois questions : le serveur est-il exposé à une faille connue, les correctifs installés sont-ils réellement actifs, et a-t-il été modifié ou compromis ?\n\n" +
       "• Inventaire des paquets corrélé aux avis de la distribution (pas de faux positifs dus aux backports), priorisation KEV / EPSS / CVSS.\n" +
       "• Noyau en cours comparé aux noyaux installés, services utilisant encore une ancienne bibliothèque.\n" +
       "• Intégrité comparée aux empreintes de l'éditeur, écarts vs une référence validée, indicateurs rattachés à MITRE ATT&CK.\n" +

@@ -174,12 +174,27 @@ async function syncMissions(client: PoolClient) {
   await client.query('INSERT INTO portfolio_meta (key, value) VALUES ($1, now()::text)', [MISSIONS_KEY]);
 }
 
+// Le projet check_sec s'affiche sous le nom ServerGuard (le dépôt GitHub garde son nom).
+const SERVERGUARD_KEY = 'serverguard_rename';
+
+async function renameServerGuard(client: PoolClient) {
+  const done = await client.query('SELECT 1 FROM portfolio_meta WHERE key = $1', [SERVERGUARD_KEY]);
+  if (done.rowCount) return;
+  await client.query(
+    `UPDATE projects SET title = 'ServerGuard',
+       description = replace(description, 'check_sec', 'ServerGuard'),
+       long_description = replace(long_description, 'check_sec', 'ServerGuard')
+     WHERE slug = 'check-sec' OR title = 'check_sec'`,
+  );
+  await client.query('INSERT INTO portfolio_meta (key, value) VALUES ($1, now()::text)', [SERVERGUARD_KEY]);
+}
+
 /** Crée le schéma et remplit une base neuve (une seule fois par processus). */
 export function ensureContent(): Promise<void> {
   if (!ready) {
     ready = (async () => {
       const client = await pool.connect();
-      try { await seed(client); await syncMissions(client); await scrubDatabase(client); } finally { client.release(); }
+      try { await seed(client); await syncMissions(client); await renameServerGuard(client); await scrubDatabase(client); } finally { client.release(); }
     })().catch(err => { ready = null; throw err; });
   }
   return ready;
