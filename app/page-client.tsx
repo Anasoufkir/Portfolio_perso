@@ -93,12 +93,12 @@ const softSkills = [
 const skillGroups = [
   {
     icon: Server,
-    title: 'Systèmes Linux multi-versions',
-    plain: "J'administre des serveurs sous plusieurs versions d'Ubuntu et de Debian, et je gère leurs montées de version (système, base de données, ERP) en limitant l'impact sur les services.",
+    title: 'Systèmes Linux',
+    plain: "J'administre des serveurs Linux en production et je les maintiens à jour (système, base de données, ERP) sans interrompre les services.",
     rows: [
-      { label: 'Distributions', items: ['Ubuntu Server LTS 22.04', 'Ubuntu Server LTS 24.04', 'Debian 12'] },
-      { label: 'Administration', items: ["Montées de version d'OS", 'Hardening Linux', 'SSH par clé', 'fail2ban', 'systemd', 'Bash'] },
-      { label: 'Services', items: ['Nginx', 'PostgreSQL 14+', 'Docker Compose'] },
+      { label: 'Distributions', items: ['Ubuntu Server', 'Debian'] },
+      { label: 'Administration', items: ['Mises à niveau système', 'Hardening Linux', 'SSH par clé', 'fail2ban', 'systemd', 'Bash'] },
+      { label: 'Services', items: ['Nginx', 'PostgreSQL', 'Docker Compose'] },
     ],
   },
   {

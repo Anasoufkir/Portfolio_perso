@@ -7,7 +7,7 @@
 // Si la base est injoignable, le site affiche le contenu par défaut.
 import { Pool, type PoolClient } from 'pg';
 import {
-  defaultCertifications, defaultData, defaultExperiences, defaultProfile,
+  cvExperiences, defaultCertifications, defaultData, defaultExperiences, defaultProfile,
   defaultProjects, defaultSkills, type PageData,
 } from './default-content';
 
@@ -160,12 +160,26 @@ async function scrubDatabase(client: PoolClient) {
   await fix('projects', ['title', 'description', 'long_description']);
 }
 
+// Les missions affichées viennent de cvExperiences : on aligne une fois les points
+// stockés en base (repris dans l'admin) sur ce texte, pour retirer l'ancienne formulation.
+const MISSIONS_KEY = 'missions_rewrite_v2';
+
+async function syncMissions(client: PoolClient) {
+  const done = await client.query('SELECT 1 FROM portfolio_meta WHERE key = $1', [MISSIONS_KEY]);
+  if (done.rowCount) return;
+  for (const [title, cv] of Object.entries(cvExperiences)) {
+    await client.query('UPDATE experiences SET points = $1 WHERE title = $2', [cv.tasks, title]);
+  }
+  await client.query("UPDATE experiences SET location = 'Casablanca' WHERE company = 'Kazacube'");
+  await client.query('INSERT INTO portfolio_meta (key, value) VALUES ($1, now()::text)', [MISSIONS_KEY]);
+}
+
 /** Crée le schéma et remplit une base neuve (une seule fois par processus). */
 export function ensureContent(): Promise<void> {
   if (!ready) {
     ready = (async () => {
       const client = await pool.connect();
-      try { await seed(client); await scrubDatabase(client); } finally { client.release(); }
+      try { await seed(client); await syncMissions(client); await scrubDatabase(client); } finally { client.release(); }
     })().catch(err => { ready = null; throw err; });
   }
   return ready;
