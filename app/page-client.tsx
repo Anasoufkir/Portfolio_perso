@@ -276,7 +276,7 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
       )}
       {tasks.length > 0 && (
         <>
-          <div className="mt-5 text-sm font-semibold text-slate-500">Missions</div>
+          <div className="mt-5 text-sm font-semibold text-slate-500">Réalisations</div>
           <ul className="mt-2 space-y-2.5">
             {tasks.map((p, i) => (
               <li key={i} className="flex gap-3 text-[15px] leading-7 text-slate-700">
