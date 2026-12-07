@@ -29,7 +29,7 @@ export const defaultProfile: Profile = {
   title: 'Ingénieur DevOps & Cloud AWS',
   description:
     "Ingénieur d'État en Informatique et Réseaux, certifié AWS Solutions Architect – Associate. " +
-    "2+ ans de prestation pour plus de 16 entreprises françaises (Groupe ADF, SFEI, 1Life) : AWS haute disponibilité, " +
+    "2+ ans de prestation pour plus de 16 clients français et internationaux : AWS haute disponibilité, " +
     'Infrastructure as Code, CI/CD GitLab, Kubernetes et observabilité. Concepteur d\'une couche AIOps (LLM + observabilité) pour réduire le MTTR.',
   email: 'anasoufkir94@gmail.com',
   linkedin: 'https://www.linkedin.com/in/anas-oufkir',
@@ -48,7 +48,7 @@ export const defaultExperiences: Experience[] = [
     points: [
       'Conception et sécurisation d\'architectures AWS haute disponibilité (EC2, RDS, S3, IAM, VPC) et administration d\'une infrastructure Proxmox VE (48 cœurs, 128 Go).',
       'Pilotage des montées de version ERP OpenPROD (PostgreSQL 14, Ubuntu 22.04) : provisioning, capacity planning, bascule progressive et plan de retour arrière.',
-      'Déploiement de Prometheus, Grafana, Loki et Alertmanager sur 5 serveurs de production clients (dont SFEI) : dashboards as code, exporters Python, alerting.',
+      'Déploiement de Prometheus, Grafana, Loki et Alertmanager sur 5 serveurs de production clients : dashboards as code, exporters Python, alerting.',
       'Conception d\'une couche AIOps reliant des LLM aux métriques et logs pour accélérer le diagnostic d\'incidents et réduire le MTTR.',
       'Industrialisation des déploiements (Terraform, Ansible, Puppet) et optimisation des pipelines GitLab CI/CD avec SonarQube : +30 % de productivité.',
       'Sécurisation de GitLab self-managed et des serveurs : fail2ban, accès SSH nominatifs par clé, inventaire de surface d\'exposition, investigation forensique.',
@@ -258,12 +258,12 @@ export const projectPitch: Record<string, { label: string; pitch: string; proves
 // Pour un poste absent d'ici, la page affiche les points saisis dans l'admin.
 export const cvExperiences: Record<string, { context?: string; results?: string[]; tasks: string[] }> = {
   'Ingénieur DevOps & Cloud AWS': {
-    context: "Intégrateur ERP et GitLab, partenaire d'Objectif PI (éditeur d'OpenPROD). Consultant en prestation pour plus de 16 entreprises françaises, dont Groupe ADF, SFEI et 1Life.",
-    results: ['16+ entreprises clientes', '+30 % de productivité CI/CD', '5 serveurs de production supervisés'],
+    context: "Intégrateur ERP et GitLab, partenaire d'Objectif PI (éditeur d'OpenPROD). Consultant en prestation pour plus de 16 clients français et internationaux.",
+    results: ['16+ clients français et internationaux', '+30 % de productivité CI/CD', '5 serveurs de production supervisés'],
     tasks: [
       "Concevoir et sécuriser des architectures AWS haute disponibilité (EC2, RDS, S3, IAM, VPC), pour des services qui restent en ligne même en cas de panne, et administrer une infrastructure Proxmox VE (48 cœurs, 128 Go) de machines virtuelles de production.",
       "Piloter les montées de version de l'ERP OpenPROD (PostgreSQL 14, Ubuntu 22.04) : préparation des serveurs, dimensionnement, bascule progressive et plan de retour arrière.",
-      "Déployer la supervision (Prometheus, Grafana, Loki, Alertmanager) sur 5 serveurs de production clients, dont SFEI : tableaux de bord, collecte de métriques en Python, alertes.",
+      "Déployer la supervision (Prometheus, Grafana, Loki, Alertmanager) sur 5 serveurs de production clients : tableaux de bord, collecte de métriques en Python, alertes.",
       "Concevoir une couche AIOps qui relie l'IA (LLM) aux métriques et aux journaux pour diagnostiquer les incidents plus vite et réduire le temps de résolution (MTTR).",
       "Automatiser les déploiements (Terraform, Ansible, Puppet) et optimiser les pipelines GitLab CI/CD avec SonarQube : +30 % de productivité.",
       "Sécuriser GitLab et les serveurs : fail2ban, accès SSH nominatifs par clé, inventaire de la surface d'exposition, investigation forensique.",
@@ -305,7 +305,7 @@ export const cvExtraProjects: Project[] = [
 
 export const cvProfile =
   "Ingénieur d'État en Informatique et Réseaux, certifié AWS Solutions Architect – Associate, candidat à l'Executive Mastère Spécialisé Data & IA de Télécom Paris, je recherche une alternance en MLOps, DevOps ou Cloud IA. " +
-  "J'ai plus de 2 ans d'expérience en prestation pour plus de 16 entreprises françaises (Groupe ADF, SFEI, 1Life), avec une expertise en AWS haute disponibilité, Infrastructure as Code, CI/CD GitLab, Kubernetes et observabilité. " +
+  "J'ai plus de 2 ans d'expérience en prestation pour plus de 16 clients français et internationaux, avec une expertise en AWS haute disponibilité, Infrastructure as Code, CI/CD GitLab, Kubernetes et observabilité. " +
   "Double compétence infrastructure et ERP (OpenPROD, Odoo), j'ai conçu une couche AIOps (LLM + observabilité) pour réduire le temps de résolution des incidents.";
 
 export const interests = ['Football', "Tir à l'arc"];

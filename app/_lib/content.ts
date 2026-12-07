@@ -117,12 +117,55 @@ async function seed(client: PoolClient) {
   }
 }
 
+// Noms de clients à ne jamais afficher : retirés des textes déjà enregistrés en base
+// (contenu inséré par une version précédente ou saisi dans l'admin).
+const CLIENT = '(?:Groupe ADF|SFEI|1Life)';
+const clientRules: [RegExp, string][] = [
+  [new RegExp(`\\s*\\((?:dont\\s+)?${CLIENT}[^)]*\\)`, 'g'), ''],
+  [new RegExp(`,\\s*dont\\s+${CLIENT}[^.:;]*`, 'g'), ''],
+  [/(\d+\+?) entreprises françaises/g, '$1 clients français et internationaux'],
+  [new RegExp(`\\b${CLIENT}\\b`, 'g'), 'un client'],
+];
+
+export function scrubClientNames(text: string): string;
+export function scrubClientNames(text: string | null): string | null;
+export function scrubClientNames(text: string | null) {
+  if (!text) return text;
+  return clientRules.reduce((t, [re, by]) => t.replace(re, by), text);
+}
+
+async function scrubDatabase(client: PoolClient) {
+  const fix = async (table: string, cols: string[], arrays: string[] = []) => {
+    const { rows } = await client.query(`SELECT id, ${[...cols, ...arrays].join(', ')} FROM ${table}`);
+    for (const row of rows) {
+      const sets: string[] = [];
+      const values: unknown[] = [];
+      for (const c of cols) {
+        const v = scrubClientNames(row[c]);
+        if (v !== row[c]) { values.push(v); sets.push(`${c} = $${values.length}`); }
+      }
+      for (const c of arrays) {
+        const arr: string[] = row[c] || [];
+        const v = arr.map(x => scrubClientNames(x));
+        if (v.some((x, i) => x !== arr[i])) { values.push(v); sets.push(`${c} = $${values.length}`); }
+      }
+      if (sets.length) {
+        values.push(row.id);
+        await client.query(`UPDATE ${table} SET ${sets.join(', ')} WHERE id = $${values.length}`, values);
+      }
+    }
+  };
+  await fix('portfolio_profile', ['title', 'description']);
+  await fix('experiences', ['title', 'company', 'badge'], ['points']);
+  await fix('projects', ['title', 'description', 'long_description']);
+}
+
 /** Crée le schéma et remplit une base neuve (une seule fois par processus). */
 export function ensureContent(): Promise<void> {
   if (!ready) {
     ready = (async () => {
       const client = await pool.connect();
-      try { await seed(client); } finally { client.release(); }
+      try { await seed(client); await scrubDatabase(client); } finally { client.release(); }
     })().catch(err => { ready = null; throw err; });
   }
   return ready;
@@ -138,13 +181,14 @@ export async function getPortfolioData(): Promise<PageData> {
       pool.query('SELECT * FROM skills ORDER BY sort_order ASC, id ASC'),
       pool.query('SELECT * FROM certifications ORDER BY sort_order ASC, id ASC'),
     ]);
-    return {
+    // Filet de sécurité : aucun nom de client n'est affiché, même saisi après coup dans l'admin.
+    return scrubDeep({
       profile: { ...defaultProfile, ...stripEmpty(profile.rows[0] || {}) },
       experiences: experiences.rows,
       projects: projects.rows,
       skills: skills.rows,
       certifications: certifications.rows,
-    };
+    });
   } catch (err) {
     console.error('Lecture du contenu impossible, affichage du contenu par défaut :', err);
     return defaultData;
@@ -160,6 +204,15 @@ export async function getProjectBySlug(slug: string) {
     console.error('Lecture du projet impossible :', err);
     return defaultProjects.find(p => p.slug === slug) || null;
   }
+}
+
+function scrubDeep<T>(value: T): T {
+  if (typeof value === 'string') return scrubClientNames(value) as T;
+  if (Array.isArray(value)) return value.map(v => scrubDeep(v)) as T;
+  if (value && typeof value === 'object' && !(value instanceof Date)) {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, scrubDeep(v)])) as T;
+  }
+  return value;
 }
 
 function stripEmpty<T extends Record<string, unknown>>(row: T): Partial<T> {
