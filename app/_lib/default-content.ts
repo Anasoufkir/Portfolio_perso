@@ -198,18 +198,56 @@ export const languages = [
 ];
 
 export const availability = {
-  short: 'Ouvert aux opportunités',
-  long: "Recherche une alternance MLOps, DevOps ou Cloud IA de 14 mois à partir de septembre 2027, et reste disponible pour une mission ou un échange autour d'une architecture.",
+  short: 'Recherche une alternance dès septembre 2027',
+  long: "Je recherche une alternance de 14 mois en DevOps, Cloud ou MLOps à partir de septembre 2027, en parallèle de l'Executive Mastère Data & IA de Télécom Paris. Je reste ouvert à un échange pour toute opportunité.",
+  facts: [
+    'Alternance de 14 mois dès septembre 2027',
+    'Rythme : 13 semaines de cours sur l\'année, le reste en entreprise',
+    'Basé à Paris, autorisé à travailler en France',
+    'Permis B',
+  ],
 };
 
-// Angle « infra » de chaque projet, affiché sur les cartes (clé = slug).
-// Un projet ajouté depuis l'admin sans entrée ici s'affiche simplement sans ces lignes.
-export const projectOps: Record<string, { domain: string; ops: string[]; featured?: boolean }> = {
-  'check-sec': { domain: 'Sécurité', featured: true, ops: ['Audit sans agent, SSH en lecture seule', 'CVE priorisées CISA KEV · EPSS · exposition', 'Indicateurs MITRE ATT&CK, rapports HTML/JSON/SBOM', 'Labo Docker bastion + cible Debian 12'] },
-  logscope: { domain: 'Observabilité', featured: true, ops: ['Live tail SSH via Server-Sent Events', 'Détection d\'anomalies sur fenêtres glissantes', 'Règles d\'alerte et synthèse d\'incident par LLM', 'Déploiement Docker Compose ou PM2 + Nginx'] },
-  portfolio: { domain: 'Plateforme', featured: true, ops: ['Image multi-étapes non root + healthcheck', 'Docker Compose : app + PostgreSQL 16 + volumes', 'Nginx reverse proxy TLS sur VPS Ubuntu', 'Schéma et contenu initialisés automatiquement'] },
-  smarthire: { domain: 'Backend & data', ops: ['API FastAPI async + workers Celery / Redis', 'PostgreSQL, migrations Alembic', 'Auth JWT'] },
-  smartrh: { domain: 'CI/CD', ops: ['Stack complète en une commande Docker Compose', 'CI GitHub Actions', 'API Spring Boot sécurisée JWT'] },
-  smartfit: { domain: 'Déploiement', ops: ['VPS : PM2 + Nginx reverse proxy', 'Build mobile iOS / Android (Capacitor)'] },
-  'linkedin-scraping': { domain: 'Data', ops: ['Collecte et structuration de données'] },
+// Présentation des projets pour un lecteur non technique (clé = slug) :
+// à quoi sert le projet, en une phrase simple, et les compétences qu'il démontre.
+// Un projet ajouté depuis l'admin sans entrée ici affiche sa description habituelle.
+export const projectPitch: Record<string, { label: string; pitch: string; proves: string[]; featured?: boolean }> = {
+  'check-sec': {
+    label: 'Cybersécurité',
+    featured: true,
+    pitch: "Un outil qui vérifie automatiquement si les serveurs d'une entreprise sont exposés à des failles de sécurité connues ou ont été piratés, et qui indique quoi corriger en priorité.",
+    proves: ['Cybersécurité', 'Automatisation', 'Python'],
+  },
+  logscope: {
+    label: 'Supervision & IA',
+    featured: true,
+    pitch: "Une application web qui aide à trouver rapidement la cause d'une panne en analysant les journaux des serveurs, avec un résumé généré par intelligence artificielle.",
+    proves: ['Supervision', 'IA appliquée', 'Développement web'],
+  },
+  portfolio: {
+    label: 'Site web',
+    featured: true,
+    pitch: "Ce site : conçu, sécurisé et mis en ligne de bout en bout sur mon propre serveur, avec un espace d'administration pour le tenir à jour.",
+    proves: ['Mise en production', 'Docker', 'Sécurité web'],
+  },
+  smarthire: {
+    label: 'Recrutement & IA',
+    pitch: "Une plateforme de recrutement qui lit les CV automatiquement et classe les candidats selon leur adéquation avec le poste.",
+    proves: ['IA appliquée', 'Développement full stack', 'Bases de données'],
+  },
+  smartrh: {
+    label: 'Application RH',
+    pitch: "Une application de gestion des offres d'emploi et des candidatures, installable en une seule commande.",
+    proves: ['Java / Spring Boot', 'React', 'Conteneurisation'],
+  },
+  smartfit: {
+    label: 'Application web & mobile',
+    pitch: "Une application de coaching sportif personnalisé, disponible sur le web et sur mobile.",
+    proves: ['Applications web et mobile', 'Mise en ligne'],
+  },
+  'linkedin-scraping': {
+    label: 'Données',
+    pitch: "Un projet de collecte et d'organisation de données publiques pour les analyser.",
+    proves: ['Données', 'Python'],
+  },
 };
