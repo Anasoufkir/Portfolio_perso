@@ -208,7 +208,83 @@ portfolio/
 
 ---
 
-## Déploiement
+## Déploiement avec Docker
+
+Le projet peut tourner entièrement dans Docker : un conteneur pour Next.js (image multi-étapes, sortie `standalone`, utilisateur non root) et un conteneur PostgreSQL 16. Les deux redémarrent automatiquement (`restart: unless-stopped`), y compris après un reboot du serveur.
+
+### Prérequis
+
+- Docker Engine et le plugin Docker Compose sur le serveur (`docker compose version` doit répondre).
+- Les fichiers non versionnés `public/photo.jpg` et `public/Anas_Oufkir_CV.pdf` copiés dans `public/` **avant** le build (ils sont intégrés à l'image).
+
+### Lancer le service
+
+```bash
+git clone https://github.com/Anasoufkir/Portfolio_perso.git portfolio
+cd portfolio
+
+# Variables d'environnement
+cp .env.example .env
+nano .env   # ADMIN_PASSWORD, POSTGRES_PASSWORD, APP_PORT...
+
+# Construire et démarrer
+docker compose up -d --build
+
+# Vérifier
+docker compose ps              # les deux services doivent être "healthy"
+curl -I http://127.0.0.1:3001  # HTTP 200
+```
+
+Au premier démarrage, la base est créée automatiquement avec le schéma (`docker/db-init/001_schema.sql`) puis la migration `migrations/002_add_project_demo_fields.sql`. Il ne reste qu'à remplir le contenu depuis `/admin`.
+
+### Variables Docker (`.env`)
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | — | Identifiants du panel admin |
+| `POSTGRES_PASSWORD` | **obligatoire** | Mot de passe de la base |
+| `POSTGRES_USER` / `POSTGRES_DB` | `portfolio` / `portfolio_db` | Utilisateur et nom de la base |
+| `APP_PORT` | `3001` | Port publié sur le serveur |
+| `APP_BIND` | `127.0.0.1` | Interface d'écoute. `127.0.0.1` = accessible seulement via Nginx ; `0.0.0.0` = exposé directement |
+
+`DATABASE_URL` et `PORT` sont fixés par `docker-compose.yml` : inutile de les modifier pour Docker.
+
+### Nginx
+
+La config `nginx/anasoufkir.conf` fonctionne telle quelle : elle fait déjà `proxy_pass http://localhost:3001`. Le cookie admin étant `secure`, la connexion à `/admin` ne fonctionne qu'en HTTPS, donc via Nginx (pas sur `http://IP:3001`).
+
+### Reprendre les données de l'ancienne installation
+
+Si la base PostgreSQL existe déjà sur l'hôte, arrêter l'ancien service puis importer le contenu dans le conteneur :
+
+```bash
+sudo systemctl disable --now portfolio
+pg_dump --data-only -d portfolio_db > dump.sql
+docker compose exec -T db psql -U portfolio -d portfolio_db -c \
+  "TRUNCATE portfolio_profile, experiences, projects, skills, certifications, admin_users"
+docker compose exec -T db psql -U portfolio -d portfolio_db < dump.sql
+
+# Captures d'écran déjà uploadées
+docker compose cp /var/www/anasoufkir/portfolio/public/uploads/. app:/app/public/uploads/
+docker compose restart app
+```
+
+### Commandes utiles
+
+```bash
+docker compose logs -f app                  # logs de l'application
+git pull && docker compose up -d --build    # mise à jour du site
+docker compose exec db pg_dump -U portfolio portfolio_db > backup.sql   # sauvegarde
+docker compose down                         # arrêt (les données sont conservées)
+```
+
+Les données vivent dans deux volumes Docker : `pgdata` (base) et `uploads` (captures d'écran). `docker compose down -v` les supprime définitivement.
+
+> Une image uploadée depuis l'admin n'est servie qu'après `docker compose restart app` : Next.js ne relit le dossier `public/` qu'au démarrage.
+
+---
+
+## Déploiement (systemd, sans Docker)
 
 Le site tourne sur un VPS Ubuntu 24.04 géré manuellement.
 
