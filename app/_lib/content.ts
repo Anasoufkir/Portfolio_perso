@@ -170,6 +170,7 @@ async function syncMissions(client: PoolClient) {
   for (const [title, cv] of Object.entries(cvExperiences)) {
     await client.query('UPDATE experiences SET points = $1 WHERE title = $2', [cv.tasks, title]);
   }
+  await client.query("UPDATE experiences SET location = 'Casablanca' WHERE company = 'Kazacube'");
   await client.query('INSERT INTO portfolio_meta (key, value) VALUES ($1, now()::text)', [MISSIONS_KEY]);
 }
 

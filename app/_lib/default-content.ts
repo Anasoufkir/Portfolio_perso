@@ -44,7 +44,7 @@ const exp = (e: Omit<Experience, 'id'>, id: number): Experience => ({ id, ...e }
 export const defaultExperiences: Experience[] = [
   exp({
     period: 'Sept. 2024 — Oct. 2026', type: 'CDI', title: 'Ingénieur DevOps & Cloud AWS', company: 'Kazacube',
-    location: 'Paris', badge: '16+ clients',
+    location: 'Casablanca', badge: '16+ clients',
     points: [
       'Conception d\'infrastructures cloud AWS sécurisées et haute disponibilité, et administration de l\'infrastructure de virtualisation de production (Proxmox).',
       'Pilotage des mises à niveau des serveurs, des bases de données et de l\'ERP des clients, sans interruption de service.',
@@ -58,7 +58,7 @@ export const defaultExperiences: Experience[] = [
   }, 1),
   exp({
     period: 'Mars 2024 — Août 2024', type: 'Stage', title: 'Stagiaire DevOps & ERP', company: 'Kazacube',
-    location: 'Paris', badge: '',
+    location: 'Casablanca', badge: '',
     points: [
       'Migration de l\'ERP Odoo vers une version récente (module finance).',
       'Automatisation des sauvegardes en Bash et Python, mise en place du monitoring.',
