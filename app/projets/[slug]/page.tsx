@@ -1,11 +1,9 @@
-import { Pool } from 'pg';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
 import { ArrowLeft, ExternalLink, GitBranch } from 'lucide-react';
-
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+import { getProjectBySlug } from '../../_lib/content';
 
 interface ProjectDetail {
   id: number;
@@ -21,8 +19,7 @@ interface ProjectDetail {
 }
 
 async function getProject(slug: string): Promise<ProjectDetail | null> {
-  const { rows } = await pool.query('SELECT * FROM projects WHERE slug = $1 LIMIT 1', [slug]);
-  return rows[0] || null;
+  return (await getProjectBySlug(slug)) as ProjectDetail | null;
 }
 
 export const dynamic = 'force-dynamic';
@@ -74,7 +71,7 @@ export default async function ProjectPage({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
               >
-                <GitBranch size={15} /> Voir le repo
+                <GitBranch size={15} /> Code source sur GitHub
               </a>
             )}
             {project.demo_url && !project.demo_url.includes('github.com') && (
